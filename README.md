@@ -1,40 +1,106 @@
 # Lloyd's Register: ships followed across volumes, 1830-1900
 
-Code for reading ship entries out of Lloyd's Register of Shipping and linking the entries for one ship across the yearly volumes. Each ship gets a registry id (`LRS…`) that is kept from one run to the next. This is the second Lloyd's product, after the ports, which feed `ports/lloyds_1830s_ports.tsv` and `ports/lloyds_1889_90_ports.tsv`.
+Ship entries read from 81 yearly volumes of *Lloyd's Register of Shipping* and the *Universal Register*,
+1830-1900, and linked so that one ship can be followed from book to book. Each ship gets a registry id
+(`LRS…`) that is kept from one run to the next.
+
+This repository holds the code, the review notes, and the tables the code produces (`data/`). It began as
+`lloyds_ships/` in [spark-drive-archive](https://github.com/jburnford/spark-drive-archive) (Global Ghost
+Acres), whose history it keeps; new work happens here. The ports named in the registers are a separate
+product, in that repository's port gazetteer (`ports/lloyds_1830s_ports.tsv`, `ports/lloyds_1889_90_ports.tsv`).
 
 **Status: provisional.**
-- The OCR is Chandra output from plato.
+- The text is one machine reading (Chandra 2 OCR) of the page images, not checked by hand.
 - Ids stand until the links behind them have been checked against the page images.
-- Only the code and the review notes are here. The OCR, the per-volume entry tables and the registry (about 4 GB) are kept outside the repository in a working folder.
+- Figures for every run, what was checked and what was not, are in the review notes.
+
+## In numbers (run 17, 2026-12-16)
+
+| | |
+|---|---|
+| Volumes | 81 (77 Lloyd's Register, 4 Universal Register) |
+| Ship entries | 1,182,195 |
+| Ships (this linking) | 286,716; 57% in one volume only |
+| Entries linked to another volume | 85.9% |
+| Live registry ids | 324,388 (123,109 in two or more volumes; 87,837 with an official number) |
+
+Evidence on the 883,400 links between volumes:
+
+| Tier | Links | What it needs |
+|---|---|---|
+| Strong | 79% | the same name, the same build year, and the same tonnage, place built or official number; at least three facts in all |
+| Good | 19% | the name and two facts, or four facts without the name |
+| Weak | 2% | less than that |
+
+Checks that do not depend on these tiers (`data/link_evaluation.txt`): among linked entries that both carry an
+official number, 13.0% disagree (an upper bound on wrong links among numbered ships; in the 1880s mostly
+misread numbers); in 5.6% of ships with two or more build years read, at least one lies more than 2 years
+from the ship's median (misreadings and wrong links together).
+
+Known weak spots: Lloyd's 1888 and 1889 (about 52% found again in the next book), 1892→1893 Sailing (52%),
+1895 Steamers, 1899-1900, and 1862-63 (pages missing from the scan).
+
+## Sources
+
+Every volume is a scan on the Internet Archive, most uploaded by the Lloyd's Register Foundation Heritage &
+Education Centre (`HECROS…`), two from Google's scans (`lloydsregisters28unkngoog`, `…29unkngoog`).
+`data/volumes.tsv` gives each volume's archive id and link. The books are public domain; the scans and the
+OCR text are not in this repository.
+
+## Data (`data/`)
+
+See `data/README.md` for every file and column. In short:
+
+- `volumes.tsv`: the 81 volumes, their archive ids, entries and share linked.
+- `entries/entries_<vol>.tsv.gz`: one row per ship entry as printed (name, rig, master, tons, where and when
+  built, owners, port belonging to, destined voyage, official number…).
+- `ship_registry.tsv.gz`: one row per registry id, with the ship's consensus facts and the volumes it spans.
+- `ship_registry_entries.tsv.gz`: which entry belongs to which registry id.
+- `ship_links.tsv.gz`: every link the linker made, with its evidence.
+- `ship_entries_linked.tsv.gz`, `renamings.tsv.gz`, `official_nos_1870s.tsv.gz`, `link_evaluation.txt`.
 
 ## Pipeline
 
-Run in the working folder, in this order:
+Run in a working folder that holds the Chandra output, one folder per volume, in this order:
 
 | step | script | writes |
 |---|---|---|
-| 1 | `parse_1830s.py` | `ships_<year>_<book>.tsv` (1830-1876; layouts old / new / dim) |
+| 1 | `parse_1830s.py` | `ships_<year>_<book>.tsv` (1830-1885; layouts old / new / dim) |
 | 2 | `ships_split.py .` | `entries_<vol>.tsv` |
-| 3 | `parse_late.py [keys]` | `ships_late_<key>.tsv`, `entries_<key>.tsv` (1886-1900: a sailing, s steamers, b the 1889 Google scan, c the Universal Register 1886/1890) |
-| 4 | `offno_1870s.py` | official numbers for 1872-1876 |
+| 3 | `parse_late.py [keys]` | `ships_late_<key>.tsv`, `entries_<key>.tsv` (1886-1900: a sailing, s steamers, b the 1888-89 Lloyd's books, c the Universal Register) |
+| 4 | `offno_1870s.py` | official numbers for 1872-1885 |
 | 5 | `renamings.py` | `renamings.tsv`, the former and later names ("ex …", "late …", "Now named …"); rerun after any reparse, because entry ids shift |
-| 6 | `link_ships.py --workers 4` | `ship_entries_linked.tsv`, `ship_links.tsv` |
+| 6 | `link_ships.py --workers N` | `ship_entries_linked.tsv`, `ship_links.tsv` |
 | 7 | `evaluate_links.py ship_entries_linked.tsv "label"` | `link_evaluation.txt` |
 | 8 | `registry.py` | `ship_registry.tsv`, `ship_registry_entries.tsv` |
 
-**Step 6, memory.** With about 980,000 entries the linker peaks near 20 GB with 4 workers; use 3 on a 21 GB machine. Sixteen workers ran it out of memory.
+**Step 6, memory.** With 1.18 million entries the linker needs more than 21 GB with 3 workers. On a machine
+with ~90 GB free, 8 workers take about five minutes.
 
-**Step 8, back up first.** The registry recognises an entry partly by its tonnage and printed name. Back up `ship_registry_entries.tsv` before reparsing, so ids can be recovered if a parsed field changes.
+**Step 8, back up first.** The registry recognises an entry partly by its tonnage and printed name. Back up
+`ship_registry_entries.tsv` before reparsing, so ids can be recovered if a parsed field changes.
 
-`parse_chandra.py` reads Chandra's table output. `check_sample.py` and `locate_entry.py` find entries on the page images for checking. `diagnose_links.py`, `official_no_test.py` and `link_quebec.py` are checks and side studies.
+**A new volume** must be added to `VOLS` in `parse_1830s.py` or `parse_late.py`, `ALL_VOLS` and `SERIES` in
+`link_ships.py`, `VOLS` and the groups in `evaluate_links.py`, and (for 1872-1885) `offno_1870s.py`. Check
+its table headings against its neighbours' before choosing a layout.
 
-Continuity checks (why a ship in one year's book is not found in the next): `consecutive_pairs.py` (ships found again in the next volume, before and after a change), `alignment_check.py` (whether one-name-one-master ships carry the same facts in consecutive books), `easy_pairs.py`, `why_not_next.py`, `trace_missing.py` and `drift_survey.py`. `realign.py` re-pairs drifted table halves; it was tried and is switched off (`REALIGN` in `parse_1830s.py`).
+`parse_chandra.py` reads Chandra's table output; `invented_tables.py` leaves out tables Chandra invented on
+blank pages. `check_sample.py` and `locate_entry.py` find entries on the page images for checking.
+`diagnose_links.py`, `official_no_test.py` and `link_quebec.py` are checks and side studies. Some scripts
+still carry absolute paths from the machine they were written on.
+
+Continuity checks (why a ship in one year's book is not found in the next): `consecutive_pairs.py` (ships
+found again in the next volume, before and after a change), `alignment_check.py` (whether
+one-name-one-master ships carry the same facts in consecutive books), `easy_pairs.py`, `why_not_next.py`,
+`trace_missing.py` and `drift_survey.py`. `realign.py` re-pairs drifted table halves; it was tried and is
+switched off (`REALIGN` in `parse_1830s.py`).
 
 ## Tonnage
 
 `tons` is register (net) tonnage throughout:
 - **1830-1890:** the books print it first.
-- **1892-1900:** the books print gross, under deck, then net. `parse_late.py` keeps net as `tons` and gross as `tons_gross`, and the linker compares gross with gross only between two 1890s entries that both print it.
+- **1892-1900:** the books print gross, under deck, then net. `parse_late.py` keeps net as `tons` and gross as
+  `tons_gross`, and the linker compares gross with gross only between two 1890s entries that both print it.
 
 See `LINK_REVIEW_2026-12-10_renamings.md`.
 
@@ -45,3 +111,7 @@ See `LINK_REVIEW_2026-12-10_renamings.md`.
 - `LINK_REVIEW_2026-12-11_continuity.md`: why consecutive volumes link less than they should (columns slipping in Chandra's tables, numberless 1890s rows, the 1834 book), the table realignment that was tried, and the slips rule in the linker, with before and after figures.
 - `LINK_REVIEW_2026-12-13_dashless.md`: 1879 and 1893 Sailing added, and the dropped ditto dash in the 1890s sailing books (masters read as ship names), with before and after figures.
 - `LINK_REVIEW_2026-12-15_1880s_universal.md`: 1878, 1880, 1882, 1884, 1887, 1888, the 1888 Universal Register, 1897 and 1899 Steamers added, and the Universal Register given its own series, with before and after figures.
+
+## Licence
+
+Code, data and documentation are dedicated to the public domain under [CC0 1.0](LICENSE).

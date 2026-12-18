@@ -1,0 +1,74 @@
+# Data
+
+Run 17 (2026-12-16). Tab-separated UTF-8; the large files are gzipped. Everything here is machine-read and
+provisional: read the review notes in the repository root before relying on a figure.
+
+## volumes.tsv
+
+One row per volume.
+
+| column | meaning |
+|---|---|
+| `vol` | the key used in every other file (`1830S`, `1834`, `1888UR`, `1892SV`, `1892St`…) |
+| `year`, `publication`, `book` | `S`/`U` in 1830-33 are the Shipowners' and Underwriters' books; `SV` sailing vessels, `St` steamers (1892-1900); `UR` and the 1886, 1887, 1890 books are the *Universal Register* |
+| `archive_id`, `archive_url` | the scan on the Internet Archive |
+| `entries` | ship entries read |
+| `entries_linked_pct` | share of those entries linked to an entry in another volume |
+
+## entries/entries_&lt;vol&gt;.tsv.gz
+
+One row per ship entry as printed. `entry_id` (`<vol>_<row>`) numbers the rows of one parse; it can change
+when a volume is parsed again, so cite ships by registry id, not entry id.
+
+| column | meaning |
+|---|---|
+| `chunk`, `no_as_printed` | the 100-page OCR chunk, and the entry number printed in the book (where there is one) |
+| `ship_name`, `name_basis` | the name, and how it was got: `printed`, `carried` (a ditto mark: the name above), `carried_no_dash` (the ditto mark was lost in the OCR), and others |
+| `rig`, `master`, `tons` | `tons` is register (net) tonnage throughout; 1892-1900 also give `tons_gross` and `tons_basis` |
+| `built_where`, `built_when` | as printed |
+| `owners`, `port_belonging_to`, `survey_port`, `destined_voyage` | as printed, contracted as the books contract them |
+| `official_no`, `signal`, `flag` | where the book prints them (from the 1870s) |
+
+Columns vary a little by layout; a column a book does not print is empty or absent.
+
+## ship_registry.tsv.gz
+
+One row per registry id, including ids retired by merging (`merged_into` names the id that replaced them).
+
+| column | meaning |
+|---|---|
+| `id` | `LRS` + 7 digits; kept from run to run |
+| `name`, `built_year`, `built_where_as_printed`, `tons`, `official_no`, `flag` | the ship's consensus facts across its entries |
+| `official_no_agree` | entries carrying the consensus number / entries carrying any number |
+| `first_volume`, `last_volume`, `volumes`, `entries` | how long the ship is followed |
+| `facts_complete` | `yes` when name, build year, place built and tons are all known |
+| `first_owner`, `first_home_port` | from the earliest entry that prints them |
+| `minted_in_run`, `found_by` | when the id was made, and how this run found it again (`entries`, `facts`, `minted`) |
+
+## entry_ids.tsv.gz
+
+`entry_id`, `vol`, `registry_id`: the registry id of every entry. In 653 ships, two entries share one registry
+key, and the entries of that ship then carry two ids; `ship_entries_linked.tsv.gz` gives the linker's grouping.
+
+## ship_registry_entries.tsv.gz
+
+The registry's own key for each entry (`vol|chunk|number|name|tons|master`) and its id, with a few printed
+fields. `registry.py` uses it to find ids again after a reparse.
+
+## ship_links.tsv.gz
+
+Every link the linker made between two entries.
+
+| column | meaning |
+|---|---|
+| `score`, `entry_a`, `entry_b` | |
+| `evidence` | the facts that agree: `tons`, `built_year`, `built_where`, `owner`, `home_port`, `master`, `official_no`; or how the link was made: `renamed`, `gap_fill`, `same_volume_repeat` |
+| `name_match` | `same`, `one_letter_apart`, `renamed`, `official_number` (joined on the number), `name_differs` |
+
+## Others
+
+- `ship_entries_linked.tsv.gz`: every entry with the linker's ship id for this run (`ship_id` is not stable; use
+  `entry_ids.tsv.gz` for registry ids) and the ship's consensus name.
+- `renamings.tsv.gz`: former and later names printed with an entry ("ex …", "late …", "Now named …").
+- `official_nos_1870s.tsv.gz`: official numbers found in the notes of the 1872-1885 books, and where.
+- `link_evaluation.txt`: the evaluation of this run (see `evaluate_links.py`).
