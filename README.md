@@ -6,8 +6,8 @@ Ship entries read from 81 yearly volumes of *Lloyd's Register of Shipping* and t
 
 This repository holds the code, the review notes, and the tables the code produces (`data/`). It began as
 `lloyds_ships/` in [spark-drive-archive](https://github.com/jburnford/spark-drive-archive) (Global Ghost
-Acres), whose history it keeps; new work happens here. The ports named in the registers are a separate
-product, in that repository's port gazetteer (`ports/lloyds_1830s_ports.tsv`, `ports/lloyds_1889_90_ports.tsv`).
+Acres), whose history it keeps; new work happens here. The ports named in the registers are linked to that
+repository's port gazetteer; a copy of that work is kept here (see *Places named in the registers* below).
 
 **Status: provisional.**
 - The text is one machine reading (Chandra 2 OCR) of the page images, not checked by hand.
@@ -115,3 +115,23 @@ See `LINK_REVIEW_2026-12-10_renamings.md`.
 ## Licence
 
 Code, data and documentation are dedicated to the public domain under [CC0 1.0](LICENSE).
+
+## Places named in the registers
+
+Every place a ship entry names (port belonging to, destined voyage, where built), 1830-1900, linked to the port
+gazetteer of [spark-drive-archive](https://github.com/jburnford/spark-drive-archive/tree/main/ports). The
+gazetteer and the hand decisions are kept there; this repository keeps a copy, so the Lloyd's work can be read
+in one place.
+
+- `places_all.py` builds the table. It is the same script as that repository's `scripts/lloyds_places_all.py`,
+  and needs that repository for the gazetteer and the hand decisions:
+  `GHOST_ACRES_REPO=/path/to/spark-drive-archive python3 places_all.py data OUT_DIR`
+- `data/places/lloyds_register_places.tsv.gz`: one row per role and printed name used three times or more (or
+  decided by hand), with its link to a gazetteer port or Wikidata entry and the rule or decision behind it.
+- `data/places/curated_lloyds_places.tsv`: the hand decisions (port, place within a port, place by Wikidata
+  entry, region, country, sea, trade, not a place, undecided), each with its reason.
+- `data/places/curated_lloyds_1830s_withdrawn.tsv`: six forms the earlier 1830s table had linked wrongly.
+
+Copied from spark-drive-archive main e7b30976 (2026-12-18). Edit the hand decisions there, not here, and copy
+again. Like everything here, the table is provisional: the rule links come from one OCR reading and have not
+been checked against the page images.
