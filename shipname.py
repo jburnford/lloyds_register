@@ -20,8 +20,12 @@ def plain(s):
     return "".join(ch for ch in unicodedata.normalize("NFKD", s) if not unicodedata.combining(ch))
 
 
+FATE = re.compile(r"\((?:WRECKED|LOST|CONDEMNED|DISMANTLED|BROKEN UP|MISSING|FOUNDERED|ABANDONED|BURNT|SUNK)[^)]*\)", re.I)
+
+
 def strip_marks(s):
-    w = plain(s).split()
+    # a fate posted on the entry, with or without its date: "Avon (WRECKED 6,91) Iron Pad Str", "Vesta (CONDEMNED 3.99)"
+    w = FATE.sub(" ", plain(s)).split() or plain(s).split()
     rig = False
     while len(w) > 1:
         t = w[-1]

@@ -88,7 +88,7 @@ def best_name(entries):
     c = collections.Counter(); show = collections.defaultdict(collections.Counter)
     for e in entries:
         k = nkey(e["ship_name"])
-        if k: w = 2 if e["name_basis"] == "printed" else 1; c[k] += w; show[k][e["ship_name"]] += w
+        if k: w = {"printed": 2, "note_as_name": .01}.get(e["name_basis"], 1); c[k] += w; show[k][e["ship_name"]] += w
     for s in sorted(c, key=len):
         longer = [k for k in c if k != s and len(k) > len(s) + 1 and k.endswith(s) and len(s) >= 3]
         if longer: t = max(longer, key=lambda k: c[k]); c[t] += c[s]; c[s] = 0

@@ -266,7 +266,7 @@ def consensus():
     for root, v in g.items():
         c = collections.Counter(); show = {}
         for i in v:
-            k = nname(E[i]["ship_name"]); w = 2 if E[i]["name_basis"] == "printed" else 1
+            k = nname(E[i]["ship_name"]); w = {"printed": 2, "note_as_name": .01}.get(E[i]["name_basis"], 1)       # a note read as the name hardly counts
             c[k] += w; show.setdefault(k, collections.Counter())[E[i]["ship_name"]] += w
         # a short name that is the tail of a longer one in the same ship ("Wolfe" beside "General Wolfe") is the longer
         # name with its carried-down first word lost: its votes go to the longer name
@@ -404,7 +404,42 @@ def main():
                         ri, rj = find(i), find(j)
                         if ri != rj: union(rj, ri); E[i]["_rep"] = False; st["repeat_joined"] += 1; links.append((0, j, i, ["same_volume_repeat"], True))
                         break
-        print(f"  repeats: {st['repeat_joined']:,} entries joined to an earlier copy in the same volume", flush=True)
+        # Copies the rule above cannot see (2026-12-19): it needs the same 100-page block and a build year on both.
+        # Same name key and same tons anywhere in the volume, build years and masters not in conflict, and one of
+        #   full      build year on both and two of place, master and owner agreeing: pages read twice where two
+        #             100-page blocks overlap (1873, 1883, 1899 steamers), and the steamers the 1830s-40s books print
+        #             again in a list at the back;
+        #   bare      the same printed entry number, one copy without a build year: the second, emptier reading of a
+        #             page (1886, 1890). A one-digit number counts only when the masters agree;
+        #   adjacent  within two rows in the same block, masters agreeing: the line of notes under an entry read as
+        #             an entry of its own, with the name, master and tons of the entry repeated.
+        # The copy with more filled in stays the one that is compared.
+        fill = lambda r: sum(bool(r[k]) for k in ("_y", "_w", "_m", "_o", "_p"))
+        grp = collections.defaultdict(list)
+        for i, r in enumerate(E):
+            if r["_t"] and r["_n"] and r["_rep"]: grp[r["vol"], r["_t"], r["_n"]].append(i)
+        for key, idx in grp.items():
+            if len(idx) < 2: continue
+            for x, i in enumerate(idx):
+                for j in idx[:x]:
+                    a, b = E[i], E[j]
+                    if not (a["_rep"] and b["_rep"]): continue
+                    if a["_y"] and b["_y"] and a["_y"] != b["_y"]: continue
+                    cm = contr(a["_m"], b["_m"]) if a["_m"] and b["_m"] else None
+                    if cm is False: continue
+                    ag = sum(1 for k in ("_w", "_m", "_o") if a[k] and b[k] and contr(a[k], b[k]))
+                    no = a["no_as_printed"]; same_no = no not in ("", "0") and no == b["no_as_printed"]
+                    kind = "full" if a["_y"] and b["_y"] and ag >= 2 else \
+                           "bare" if same_no and not (a["_y"] and b["_y"]) and (cm or len(no) >= 2) else \
+                           "adjacent" if i - j <= 2 and a["chunk"] == b["chunk"] and cm else ""
+                    if kind:
+                        ri, rj = find(i), find(j)
+                        if ri != rj:
+                            union(rj, ri); E[i if fill(a) <= fill(b) else j]["_rep"] = False
+                            st["copy_joined_" + kind] += 1; links.append((0, j, i, ["same_volume_repeat", kind], True))
+                        break
+        print(f"  repeats: {st['repeat_joined']:,} entries joined to an earlier copy in the same volume; and beyond the block or without a build year:",
+              {k[12:]: v for k, v in st.items() if k.startswith("copy_joined_")}, flush=True)
     rep = [i for i in range(n) if E[i]["_rep"]]
 
     # Two rounds. The second blocks on each ship's consensus name from the first, so an entry whose own name was rebuilt

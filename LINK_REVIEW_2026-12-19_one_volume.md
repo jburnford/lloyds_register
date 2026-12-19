@@ -1,0 +1,92 @@
+# Why so many ships are in one volume only (2026-12-19)
+
+Run 20. In run 19, 138,982 of 263,323 ships (53%) were in one volume only. The counts of ships in 2, 3 and 4
+volumes are 19,729, 15,039 and 14,721, so a true one-volume count is nearer 20,000-25,000: most of the tail is
+entries that failed to link. This review sorted the one-volume ships of run 19 by what stood in the way, and
+fixed three of the causes. No page images were checked; samples of changed rows were read against the parsed
+cells and, for a few, the raw OCR.
+
+## What stood in the way (run 19, rules run over the tables, first that applies)
+
+| Cause | Ships | Share |
+|---|---|---|
+| The name is not a ship's name (rig mark, repair note, firm, month, digits) | 22,906 | 16.5% |
+| A same-name entry of the same tonnage in the same volume | 15,320 | 11.0% |
+| Notes or figures in the place, master or owner column | 31,088 | 22.4% |
+| No build year or tonnage read, columns otherwise clean | 26,496 | 19.1% |
+| Clean, and a match is in a nearby volume | 6,595 | 4.7% |
+| Clean, same name nearby, year or tons disagrees | 15,605 | 11.2% |
+| Clean, same name nearby, year and tons both differ | 7,306 | 5.3% |
+| Clean, name not seen within five years | 13,666 | 9.8% |
+
+The second row overstates copies: more than half of those pairs have different masters and are different ships
+of a common name, or slipped rows. True copies were about 3,000.
+
+## What was changed
+
+1. **Rows that are not entries, and notes read as names** (`not_names.py`, in `ships_split.py` and
+   `parse_late.py`).
+   - Lists of subscribers in the 1874-1885 books, read as ships (about 5,400 rows): left out.
+   - Rows Chandra repeated down a page, some counting as they go (about 5,400 rows): the first is kept.
+   - A name, master and tonnage repeated down the left of a table while the right is read row by row: kept
+     without a name.
+   - A note in the place of the name ("YM.", "(Iron)", "LOST", "Well deck", a month, a class code). It was
+     also being carried down to the dashes below it; about 14,000 entries now carry the name above instead.
+   - In the Universal Register a class code often stands where the name should be, on an entry with all its
+     facts. Such an entry keeps the text as read with `name_basis` `note_as_name`: it can still be linked by its
+     facts, and the text hardly counts toward the ship's name.
+   - A fate posted on an entry, "(WRECKED 6,91)", is passed over by the name key (`shipname.py`).
+2. **Copies of an entry in one volume** (`link_ships.py`). The rule joined copies only within one 100-page
+   block and with a build year on both. It now also joins, on the same name key and tonnage: full copies
+   anywhere in the volume (1,136: pages read twice where two blocks overlap, 1873 above all, and the steamers
+   the 1839-1854 books print again at the back); a copy without a build year under the same printed number
+   (1,113, mostly 1886); and the line of notes under an entry read as an entry of its own (829).
+3. **Build and owner cells out of their columns, 1834-1885** (`slipped.py`, in `ships_split.py`). A repair
+   note read in the "Built" columns was taken for the place, and a second note pushed owners and port one
+   column along (about 41,000 rows with a note for the place, 10,700 of them with the owners moved). Rows of
+   the 1870s-80s that lost their number column had engine or dimension cells taken for the place (4,900). A
+   note is never kept as a place, year or owner.
+
+Entries were rebuilt from the saved parse tables (`ships_<year>_<book>.tsv`, `ships_late_<key>.tsv`), not from
+the OCR; `parse_late.py --from-ships` does this for 1886-1900. Entry ids did not shift.
+
+## Figures
+
+| | Run 19 | + names | + copies | Run 20 (+ columns) |
+|---|---|---|---|---|
+| Entries with a name | 1,182,195 | 1,170,291 | 1,170,291 | 1,170,291 |
+| Ships | 263,323 | 250,991 | 248,127 | 242,259 |
+| In one volume only | 138,982 (53%) | 126,772 | 124,281 | 118,757 (49%) |
+| In two or more volumes | 124,341 | 124,219 | 123,846 | 123,502 |
+| Entries linked to another volume | 88.0% | 89.0% | 89.1% | 89.6% |
+| Held-out official numbers that differ | 13.23% | 13.24% | 13.26% | 13.35% |
+| Ships with a build year more than 2 off | 6.22% | 6.22% | 6.24% | 6.64% |
+| Entries off on both year and tons | 734 | 734 | 733 | 817 |
+| Same-volume repeats left | 1,285 | 1,239 | 273 | 274 |
+
+Registry after run 20: 391,231 ids, 298,638 live; 237,375 ships found again by their entries, 107 by their
+facts, 4,777 minted, 11,895 ids merged into another. 57,423 live ids belong to no entry of this run (44,788 in
+run 19): the registry never retires an id, and the rows left out here had ids.
+
+## What the checks say, and do not
+
+- Ships in two or more volumes fall a little at each step: lists of subscribers had linked to each other across
+  years, and joining two copies joins the two chains they were in.
+- The rise in differing official numbers comes from the 1870s-80s rows whose year was found further along. Seven
+  sampled disagreements were all right links (Sharon, Devonia, Mecca, Peruvian, Surat, Saint Simon, John
+  Elder): the row lost its number column, and `official_no()` took a tonnage from the notes as the number.
+- The rise in year and tonnage conflicts is real and not traced to single links. Rows that had a note for the
+  place show a build year more than 2 off their ship's median 7.4% of the time, against 1.1% for untouched
+  rows; the note used to block a link, and an empty place does not. Some of the roughly 5,500 links added by
+  step 3 are likely wrong.
+
+## Not done
+
+- `official_no()` for rows without a number column.
+- Build ages printed as "7mo." are not read as a year.
+- 1886-1900 columns: the same signs are as common among linked ships there, so nothing was changed.
+- Masters run into the name in the 1899-1900 steamer books.
+- `parse_dim` in `parse_1830s.py` still passes over 1877-1885 dash rows without a number; `slipped.py` repairs
+  them afterwards.
+- About 9,500 one-volume ships are rows where a note replaced the place and nothing else is wrong.
+- Some tables that are not ships remain (an 1848 list of ports, an 1839 table of "Python | Port Royal").

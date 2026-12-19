@@ -9,6 +9,8 @@ fixed order. Nothing here corrects a reading; `name_basis` says where each name 
   none           no name could be made
 """
 import csv, re, glob, collections, sys
+from not_names import note_only, strip_lead_notes, run_marks
+from slipped import reslot
 RIG = {"S","Bg","Bk","Sr","Sw","Sp","Sk","G","K","Stm","Cr","Bn","H","L","Lr","Dr","Yt","Bgn","Sch","Bq","Sl","Ct","Gt","Hy","Dg","Py","Lg","Yl","St","Sm","Bt","Br"}
 MARK = re.compile(r"^(s\.?[A-Z&.]*\d*|[CFWSYZ]\.?(&[A-Z]\.?)*\.?\d{2}|pt|I\.?B\.?|r\.?s\.?|F\.|C\.|\d{2}|S\.d|d|s|Ves\.?|over|sC|sW|s\.|ND\.?|lrp|trp\.?|Drp\.?|Srprs)$")
 DASH = ("—", "–", "-", "―", "_")
@@ -87,11 +89,17 @@ if __name__ == "__main__":
             if j - i >= 2:
                 for k in range(i + 1, j + 1): rep[k] = True
             i = j + 1
+        # lists of subscribers, Chandra's loops and stuck names (not_names.py, 2026-12-19)
+        marks = run_marks(rows, lambda r: r["name_rig_master"].split("¦")[0].strip(), lambda r: r["name_rig_master"].partition("¦")[2].strip(),
+                          lambda r: r["no_as_printed"], lambda r: (r["chunk"], r["table"]))
         before = ""        # the last name before the current run of names sharing prev's first word
         for n, r in enumerate(rows):
             if rep[n]: st["repeated_row_left_out"] += 1; continue
+            if marks[n] in ("list", "loop"): st[marks[n] + "_row_left_out"] += 1; continue
             late = int(r["year"]) >= 1864
-            name, rig, master, ditto, marks = split(clean_name_cell(r["name_rig_master"]) if late else r["name_rig_master"])
+            nrm = r["name_rig_master"]; lead, sep, tail = nrm.partition("¦")
+            if strip_lead_notes(lead.strip()) != lead.strip(): st["note_before_name_cut"] += 1; nrm = strip_lead_notes(lead.strip()) + " " + sep + tail
+            name, rig, master, ditto, smarks = split(clean_name_cell(nrm) if late else nrm)
             if name == "NONAME" or name.startswith("NONAME "): name = name[6:].strip()
             # a "name" that opens with a rig is the rig and master of an entry whose name cell was empty ("Sr C. Balls")
             nt = name.split()
@@ -103,10 +111,11 @@ if __name__ == "__main__":
             if late and rig == "" and master.split()[:1] and master.split()[0].rstrip(".") in (RIG | LATE_RIG) - {"S", "G", "K", "H", "L"}:
                 rig = master.split()[0].rstrip("."); master = " ".join(master.split()[1:])       # "Sw. J. Freeman" in the master cell
             # a "name" that is really a survey note ("s.C.24,C.rp.29") or one stray letter is no name
-            if name and (re.search(r"\d", name) or len(norm(name)) < 2 or re.match(r"^[a-z]\.", name)): st["note_read_as_name"] += 1; name = ""
+            if name and (re.search(r"\d", name) or len(norm(name)) < 2 or re.match(r"^[a-z]\.", name) or note_only(name)): st["note_read_as_name"] += 1; name = ""
             n0 = norm(name)
             part = name.split()[0] in ("&", "of", "and") if name else False
-            if (ditto or part) and name and prev: basis, full = "carried_part", prev.split()[0] + " " + name
+            if marks[n] == "stuck":            basis, full = "none", ""       # the name of the row above repeated down the table
+            elif (ditto or part) and name and prev: basis, full = "carried_part", prev.split()[0] + " " + name
             elif ditto and prev:                   basis, full = "carried", prev
             elif not name and prev and (rig or master): basis, full = "carried_no_dash", prev
             elif name and len(prev.split()) > 1 and n0 < norm(prev.split()[0]) and norm(prev.split()[0] + name) >= norm(prev) and n0[:2] < norm(before)[:2]:
@@ -118,9 +127,12 @@ if __name__ == "__main__":
             if full and prev and full.split()[0] != prev.split()[0]: before = prev
             if full: prev = full
             st[basis] += 1; st["rig"] += bool(rig); st["master"] += bool(master)
+            # build and owner cells put back in their columns (slipped.py, 2026-12-19); the 1830-33 books are left as read
+            cols, what = reslot(r) if int(r["year"]) >= 1834 else ({}, "")
+            for x in what.split(): st[x] += 1
             out.append({"entry_id": f"{vol}_{n:05d}", "vol": vol, "year": r["year"], "book": r["book"], "chunk": r["chunk"], "no_as_printed": r["no_as_printed"],
-                        "ship_name": full, "name_basis": basis, "rig": rig, "master": master, "marks": marks,
-                        **{k: r[k] for k in ("tons", "built_where", "built_when", "owners", "port_belonging_to", "survey_port", "destined_voyage", "name_rig_master")},
+                        "ship_name": full, "name_basis": basis, "rig": rig, "master": master, "marks": smarks,
+                        **{k: cols.get(k, r[k]) for k in ("tons", "built_where", "built_when", "owners", "port_belonging_to", "survey_port", "destined_voyage", "name_rig_master")},
                         "official_no": official_no(r["name_rig_master"].split("¦")[0], r["rest"]) if int(r["year"]) >= 1872 else ""})
         with open(f"{OUT}/entries_{vol}.tsv", "w", newline="", encoding="utf-8") as fh:
             w = csv.DictWriter(fh, list(out[0]), delimiter="\t", lineterminator="\n"); w.writeheader(); w.writerows(out)

@@ -37,7 +37,7 @@ def best_name(entries):
     c = collections.Counter()
     for e in entries:
         k = nkey(e["ship_name"])
-        if k: c[k] += 2 if e["name_basis"] == "printed" else 1
+        if k: c[k] += {"printed": 2, "note_as_name": .01}.get(e["name_basis"], 1)
     # a short name that is the tail of a longer one is the longer name with its carried-down first word lost
     for s in sorted(c, key=len):
         longer = [k for k in c if k != s and len(k) > len(s) + 1 and k.endswith(s) and len(s) >= 3]

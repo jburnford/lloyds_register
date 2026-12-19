@@ -14,17 +14,17 @@ repository's port gazetteer; a copy of that work is kept here (see *Places named
 - Ids stand until the links behind them have been checked against the page images.
 - Figures for every run, what was checked and what was not, are in the review notes.
 
-## In numbers (run 19, 2026-12-19)
+## In numbers (run 20, 2026-12-19)
 
 | | |
 |---|---|
 | Volumes | 81 (77 Lloyd's Register, 4 Universal Register) |
-| Ship entries | 1,182,195 |
-| Ships (this linking) | 263,323; 53% in one volume only |
-| Entries linked to another volume | 88.0% |
-| Live registry ids | 305,756 (124,425 in two or more volumes; 86,263 with an official number) |
+| Ship entries | 1,170,291 with a name (1,182,124 rows) |
+| Ships (this linking) | 242,259; 49% in one volume only |
+| Entries linked to another volume | 89.6% |
+| Live registry ids | 298,638 (123,830 in two or more volumes; 85,639 with an official number) |
 
-Evidence on the 906,708 links between volumes:
+Evidence on the 913,861 links between volumes:
 
 | Tier | Links | What it needs |
 |---|---|---|
@@ -33,8 +33,8 @@ Evidence on the 906,708 links between volumes:
 | Weak | 3% | less than that |
 
 Checks that do not depend on these tiers (`data/link_evaluation.txt`): among linked entries that both carry an
-official number, 13.2% disagree (an upper bound on wrong links among numbered ships; in the 1880s mostly
-misread numbers); in 6.2% of ships with two or more build years read, at least one lies more than 2 years
+official number, 13.4% disagree (an upper bound on wrong links among numbered ships; in the 1880s mostly
+misread numbers); in 6.6% of ships with two or more build years read, at least one lies more than 2 years
 from the ship's median (misreadings and wrong links together).
 
 Known weak spots: Lloyd's 1888 and 1889 (about 52% found again in the next book), 1892→1893 Sailing (52%),
@@ -96,6 +96,14 @@ with ~90 GB free, 8 workers take about five minutes.
 `link_ships.py`, `VOLS` and the groups in `evaluate_links.py`, and (for 1872-1885) `offno_1870s.py`. Check
 its table headings against its neighbours' before choosing a layout.
 
+`not_names.py` (used by `ships_split.py` and `parse_late.py`) leaves out rows that are not ship entries (the
+lists of subscribers in the 1874-1885 books, rows Chandra repeated down a page) and recognises a note read in
+the place of a name ("YM.", "(Iron)", "LOST", "Well deck"), so that it is not carried down to the dashes below.
+`slipped.py` (used by `ships_split.py`, 1834-1885) puts the build and owner cells back in their columns where a
+repair note read in the "Built" columns, or engine and dimension cells, pushed them one or two columns along; a
+note is never kept as a place, a year or an owner.
+`parse_late.py --from-ships [keys]` rebuilds `entries_<key>.tsv` from a saved `ships_late_<key>.tsv` without the OCR.
+
 `parse_chandra.py` reads Chandra's table output; `invented_tables.py` leaves out tables Chandra invented on
 blank pages. `check_sample.py` and `locate_entry.py` find entries on the page images for checking.
 `diagnose_links.py`, `official_no_test.py` and `link_quebec.py` are checks and side studies. Some scripts
@@ -123,6 +131,7 @@ See `LINK_REVIEW_2026-12-10_renamings.md`.
 - `LINK_REVIEW_2026-12-11_continuity.md`: why consecutive volumes link less than they should (columns slipping in Chandra's tables, numberless 1890s rows, the 1834 book), the table realignment that was tried, and the slips rule in the linker, with before and after figures.
 - `LINK_REVIEW_2026-12-13_dashless.md`: 1879 and 1893 Sailing added, and the dropped ditto dash in the 1890s sailing books (masters read as ship names), with before and after figures.
 - `LINK_REVIEW_2026-12-15_1880s_universal.md`: 1878, 1880, 1882, 1884, 1887, 1888, the 1888 Universal Register, 1897 and 1899 Steamers added, and the Universal Register given its own series, with before and after figures.
+- `LINK_REVIEW_2026-12-19_one_volume.md`: why half the ships are in one volume only (names that are not names, copies within a volume, cells out of their columns), the three fixes of run 20, and what the checks say about them.
 
 ## Licence
 

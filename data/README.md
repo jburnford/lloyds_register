@@ -1,6 +1,9 @@
 # Data
 
-Run 19 (2026-12-19): run 18 with names compared without the rig and material marks the OCR ran into them
+Run 20 (2026-12-19): run 19 with rows that are not ship entries left out (lists of subscribers, rows the OCR
+repeated), notes no longer taken for names, copies of an entry within one volume joined, and the build and owner
+cells of 1834-1885 put back in their columns (`not_names.py`, `slipped.py`, `link_ships.py`; see
+`LINK_REVIEW_2026-12-19_one_volume.md`). Run 19 (2026-12-19): run 18 with names compared without the rig and material marks the OCR ran into them
 ("Syrian Scw", "Aconcagua I Bk") and with ligatures written out (`shipname.py`). Run 18 (2026-12-18): run 17 plus
 the order-based gap fill and joins from the Lloyd's Register Foundation Heritage Centre catalogue (see
 `link_ships.py`). Tab-separated UTF-8; the large files are gzipped. Everything here is machine-read and
@@ -26,7 +29,7 @@ when a volume is parsed again, so cite ships by registry id, not entry id.
 | column | meaning |
 |---|---|
 | `chunk`, `no_as_printed` | the 100-page OCR chunk, and the entry number printed in the book (where there is one) |
-| `ship_name`, `name_basis` | the name, and how it was got: `printed`, `carried` (a ditto mark: the name above), `carried_no_dash` (the ditto mark was lost in the OCR), and others |
+| `ship_name`, `name_basis` | the name, and how it was got: `printed`, `carried` (a ditto mark: the name above), `carried_no_dash` (the ditto mark was lost in the OCR), `note_as_name` (the name was not read; a note, class mark or rig read in its place is kept so the entry can still be linked by its facts), `none` (no name), and others |
 | `rig`, `master`, `tons` | `tons` is register (net) tonnage throughout; 1892-1900 also give `tons_gross` and `tons_basis` |
 | `built_where`, `built_when` | as printed |
 | `owners`, `port_belonging_to`, `survey_port`, `destined_voyage` | as printed, contracted as the books contract them |
@@ -50,7 +53,7 @@ One row per registry id, including ids retired by merging (`merged_into` names t
 
 ## entry_ids.tsv.gz
 
-`entry_id`, `vol`, `registry_id`: the registry id of every entry. In 757 ships, two entries share one registry
+`entry_id`, `vol`, `registry_id`: the registry id of every entry. In 507 ships, two entries share one registry
 key, and the entries of that ship then carry two ids; `ship_entries_linked.tsv.gz` gives the linker's grouping.
 
 ## ship_registry_entries.tsv.gz

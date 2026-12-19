@@ -14,6 +14,7 @@ from parse_chandra import tables
 # State Zip Phone" or "Name Age Sex Height Weight Hair Eyes" heads and "John Smith, 123 Main St" rows, a list of Chrysler
 # cars ...). invented_tables.py finds them; their rows are left out. Run it as a script for the list.
 from invented_tables import invented
+from not_names import note_only, run_marks, BARE_RIG
 VOLS = [("HECROS1886", 1886, "", "c"), ("HECROS1887", 1887, "", "c"), ("HECROS1888", 1888, "", "b"), ("HESROSU1888", 1888, "UR", "c"), ("lloydsregisters28unkngoog", 1889, "", "b"), ("HECROS1890", 1890, "", "c"), ("HECROS1892SV", 1892, "SV", "a"), ("HECROS1893SV", 1893, "SV", "a"), ("HECROS1894SV", 1894, "SV", "a"), ("HECROS1892ST", 1892, "St", "s"), ("HECROS1893ST", 1893, "St", "s"), ("HECROS1894ST", 1894, "St", "s"), ("Lloyds-Register-of-Shipping-1895-Steamers", 1895, "St", "s"),
         ("HECROS1896SV", 1896, "SV", "a"), ("HECROS1897SV", 1897, "SV", "a"), ("HECROS1897ST", 1897, "St", "s"), ("HECROS1898SV", 1898, "SV", "a"), ("HECROS1898ST", 1898, "St", "s"), ("HECROS1899SV", 1899, "SV", "a"), ("HECROS1899ST", 1899, "St", "s"), ("HECROSSV1900", 1900, "SV", "a"), ("HECROS1900ST", 1900, "St", "s")]
 tag = lambda s: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", s)).strip()
@@ -210,12 +211,15 @@ def dashless(names):
     return out
 
 if __name__ == "__main__":
-    only = sys.argv[1:]
+    FROM_SHIPS = "--from-ships" in sys.argv
+    only = [a for a in sys.argv[1:] if not a.startswith("--")]
     for vol, year, book, fam in VOLS:
         key = f"{year}{book}"
         if only and key not in only: continue
         out = []; st = collections.Counter()
-        for f in sorted(glob.glob(f"{vol}/p*/*/*.md")):
+        if FROM_SHIPS:      # rebuild the entries from a saved ships_late_<key>.tsv, without the OCR
+            out = list(csv.DictReader(open(f"ships_late_{key}.tsv", encoding="utf-8"), delimiter="\t"))
+        for f in ([] if FROM_SHIPS else sorted(glob.glob(f"{vol}/p*/*/*.md"))):
             chunk = f.split("/")[1]
             for nt, (pos, head, rows) in enumerate(tables(open(f, encoding="utf-8").read())):
                 if invented(head, rows): st["invented_tables_left_out"] += 1; st["invented_rows_left_out"] += len(rows); continue
@@ -226,14 +230,33 @@ if __name__ == "__main__":
                     o.update(volume=vol, year=year, chunk=chunk, table=nt, cells=len(r)); out.append(o)
                     for k in COLS[4:20]:
                         if o[k]: st[k] += 1
-        with open(f"ships_late_{key}.tsv", "w", encoding="utf-8", newline="") as fh:
-            w = csv.DictWriter(fh, COLS, delimiter="\t"); w.writeheader(); w.writerows(out)
+        if not FROM_SHIPS:
+            with open(f"ships_late_{key}.tsv", "w", encoding="utf-8", newline="") as fh:
+                w = csv.DictWriter(fh, COLS, delimiter="\t"); w.writeheader(); w.writerows(out)
         # entries for the linker: a dash for a name means the name above
         E = []; prev = ""
         dl = dashless([o["name"] for o in out]) if fam == "a" else [""] * len(out)
+        # Chandra's loops and stuck names (not_names.py, 2026-12-19); entry ids keep counting the rows left out
+        marks = run_marks(out, lambda o: o["name"].strip(), lambda o: o["master"], lambda o: o["no"], lambda o: (o["chunk"], str(o["table"])))
         for n, o in enumerate(out):
+            if marks[n] in ("list", "loop"): st[marks[n] + "_row_left_out"] += 1; continue
             nm = o["name"]; basis = "printed"
-            if re.fullmatch(r"[—–\-. ]+", nm) or not re.search(r"[A-Za-z]{2}", nm): nm, basis = prev, ("carried" if prev else "none")
+            nm = re.sub(r"^\d{1,4}\.\s+(?=[A-ZÆØÅÄÖÜ])", "", nm)                                # "13. Karames": the entry number read into the name
+            # a note, a class column or a bare rig read where the name should be: the name is not known
+            code = fam == "c" and re.fullmatch(r"\*?[A-Z]{2}", nm.strip())
+            rigonly = RIG_A.fullmatch(nm.strip()) or BARE_RIG.fullmatch(nm.strip())
+            if marks[n] == "stuck" or note_only(nm) or code or (rigonly and fam == "c"):
+                if rigonly and not o["material_rig"]: o["material_rig"] = nm.strip()
+                # a row with a tonnage or a build year is a real entry whose name was not read: it keeps what was read in
+                # the name's place, marked "note_as_name", so the linker can still join it by its facts (most are joined
+                # so already) but the text is never carried down nor counted as the ship's name. A stuck name is a
+                # wrong name and tonnage, and a row with no facts is no entry: both are left without a name.
+                if marks[n] != "stuck" and (o["tons"] or o["built_year"]): st["note_as_name"] += 1; basis = "note_as_name"
+                else: st["name_not_known"] += 1; nm, basis = "", "none"
+            elif rigonly and fam in ("s", "b") and prev:       # the steamer and 1888-89 books: as the sailing books below
+                if not o["material_rig"]: o["material_rig"] = nm.strip()
+                nm, basis = prev, "carried_no_dash"
+            elif re.fullmatch(r"[—–\-. ]+", nm) or not re.search(r"[A-Za-z]{2}", nm): nm, basis = prev, ("carried" if prev else "none")
             elif dl[n] and prev:
                 if dl[n] == "rig" and not o["material_rig"]: o["material_rig"] = nm
                 if dl[n] == "master" and not o["master"]: o["master"] = re.sub(r"\s*(\d\d)?-\d\d(-\d\d)?\b.*$|\s*\(ex.*$|\s+\d\d\b.*$", "", nm).strip()
@@ -244,5 +267,5 @@ if __name__ == "__main__":
                       "port_belonging_to": o["port"], "survey_port": "", "destined_voyage": "", "official_no": o["official_no"], "signal": o["signal"], "flag": o["flag"]})
         with open(f"entries_{key}.tsv", "w", encoding="utf-8", newline="") as fh:
             w = csv.DictWriter(fh, list(E[0]), delimiter="\t"); w.writeheader(); w.writerows(E)
-        print(key, f"{len(out):,} entries |", " ".join(f"{k} {100*st[k]//len(out)}%" for k in ("official_no", "signal", "master", "material_rig", "tons", "built_year", "built_where", "owners", "port", "flag")),
+        print(key, f"{len(E):,} entries |", {k: st[k] for k in ("list_row_left_out", "loop_row_left_out", "name_not_known", "note_as_name") if st[k]}, "|") if FROM_SHIPS else print(key, f"{len(out):,} entries |", " ".join(f"{k} {100*st[k]//len(out)}%" for k in ("official_no", "signal", "master", "material_rig", "tons", "built_year", "built_where", "owners", "port", "flag")),
               "| invented tables left out", st["invented_tables_left_out"], "rows", st["invented_rows_left_out"])
