@@ -1,6 +1,6 @@
 """Link ship entries across the Lloyd's Register volumes into ships. PROVISIONAL.
 
-    python3 link_ships.py [--entries DIR] [--out FILE] [--vols 1838,1839,1840] [--workers N] [--no-repeats] [--no-offno] [--no-guard] [--no-gapfill]
+    python3 link_ships.py [--entries DIR] [--out FILE] [--vols 1838,1839,1840] [--workers N] [--no-repeats] [--no-offno] [--no-guard] [--no-gapfill] [--no-ordergap]
 
 Two entries in different volumes are the same ship when they carry the same name (or a name one letter apart)
 and enough else agrees. Name alone never links. Evidence, scored per pair:
@@ -34,6 +34,19 @@ Changes made in the link review of 2026-12-09 (each can be switched off to measu
             alphabetical run and two of place built, master, owner, home port agreeing); and the ship is the only one
             that entry could fill. (A first version let the home port alone do; on the pages it joined the iron
             steamer Constance, Stockton 1858, to the ship Indemnity, Sunderland 1858.)
+  ordergap  (2026-12-18) the books keep their order from year to year. For each pair of neighbouring volumes of a
+            series, the ships found in both are anchors (the longest run of them in the same order in both books). An
+            entry of one book whose ship is not in the other can only be the same ship as such an entry lying between
+            the same two anchors in the other book. Within that window two entries link when their names agree (the
+            same, or alike at 0.75, or one the tail of the other), no fact disagrees (and, when the names are only alike, masters
+            that differ count as disagreeing unless tons and build year or place agree) (tons more than 25% apart, build
+            years more than 2, places built, official numbers), and either one fact agrees or the name occurs once on
+            each side of the window; and each is the other's only such partner. A missing fact is no evidence either
+            way: most entries left over are ones whose build year or place the OCR lost, which the scoring above needs.
+  joins     (2026-12-18) --joins FILE: pairs of entries that an outside source says are one ship, joined after every
+            other pass unless the guards refuse them. First use: our ships that match one Lloyd's Register Foundation
+            Heritage Centre Vessel ID on name, build year and place, and never share a volume (match_lrf.py, split
+            candidates, tiers A and B). The evidence written on the link is the file's source column.
   slips     (2026-12-11) a tons, build year or place built that conflicts but equals the figure on a neighbouring row
             (two entries either side in the same 100-page block, of another name) counts as no evidence instead of
             evidence against, when the masters (or official numbers) agree. Chandra often lets a single column slip a row against the names: between consecutive
@@ -53,7 +66,8 @@ SERIES = [["1830S", "1831S", "1832S", "1833S", "1834", "1835", "1836", "1837", "
 ap = argparse.ArgumentParser()
 ap.add_argument("--entries", default="."); ap.add_argument("--out", default="ship_entries_linked.tsv"); ap.add_argument("--links", default=None)
 ap.add_argument("--vols", default=""); ap.add_argument("--workers", type=int, default=max(1, min(16, (os.cpu_count() or 2) - 2)))
-for f in ("repeats", "offno", "guard", "gapfill", "renames", "slips"): ap.add_argument(f"--no-{f}", action="store_true")
+ap.add_argument("--joins", help="TSV of entry_a, entry_b, source, ref: pairs another source says are one ship (e.g. one Lloyd's Register Foundation Vessel ID); joined last, unless they conflict")
+for f in ("repeats", "offno", "guard", "gapfill", "renames", "slips", "ordergap"): ap.add_argument(f"--no-{f}", action="store_true")
 ap.add_argument("--holdout", action="store_true", help="hide half the official numbers (those evaluate_links.py checks against)")
 A = ap.parse_args() if __name__ == "__main__" else ap.parse_args([])
 VOLS = tuple(v for v in ALL_VOLS if not A.vols or v in A.vols.split(","))
@@ -257,6 +271,95 @@ def consensus():
                 t = max(longer, key=lambda k: c[k]); c[t] += c[s]; c[s] = 0
         k = max(c, key=lambda k: (c[k], len(k))); out[root] = (k, show[k].most_common(1)[0][0])
     return out
+
+# ---------------------------------------------------------------- the books' order (ordergap, see the docstring)
+def lis(pairs):
+    """The longest run of (a, b) pairs, sorted by a, whose b also rise: the anchors that keep the same order in both books."""
+    import bisect
+    tails, tail_i, prev = [], [], [-1] * len(pairs)
+    for k, (a, b) in enumerate(pairs):
+        x = bisect.bisect_left(tails, b)
+        if x == len(tails): tails.append(b); tail_i.append(k)
+        else: tails[x] = b; tail_i[x] = k
+        prev[k] = tail_i[x - 1] if x else -1
+    out, k = [], tail_i[-1] if tail_i else -1
+    while k >= 0: out.append(pairs[k]); k = prev[k]
+    return out[::-1]
+def order_fit(a, b):
+    """(name kind, facts agreeing) when a and b may be one ship by name and nothing disagrees, else None."""
+    x, y = a["_n"], b["_n"]
+    if not x or not y: return None
+    if x == y: nm = "same"
+    elif difflib.SequenceMatcher(None, x, y).ratio() >= .75 or (min(len(x), len(y)) >= 5 and (x.endswith(y) or y.endswith(x))): nm = "alike"
+    else: return None
+    agree = []
+    ta, tb = tpair(a, b)
+    if ta and tb:
+        d = abs(ta - tb) / max(ta, tb)
+        if d > .25 and not slipped(a, b, "t"): return None
+        if d <= .10: agree.append("tons")
+    if a["_y"] and b["_y"]:
+        d = abs(a["_y"] - b["_y"]); slack = 1 if (a["vol"] + b["vol"]).count("U") else 0
+        if d > 2 + slack and not slipped(a, b, "y"): return None
+        if d <= 1 + slack: agree.append("built_year")
+    if len(a["_w"]) > 2 and len(b["_w"]) > 2:
+        c = contr(a["_w"], b["_w"])
+        if c is False and not slipped(a, b, "w"): return None
+        if c: agree.append("built_where")
+    o = on_rel(a, b)
+    if o == "different": return None
+    if o == "same": agree.append("official_no")
+    if a["_m"] and b["_m"]:
+        if contr(a["_m"], b["_m"]): agree.append("master")
+        elif nm != "same" and not ("tons" in agree and ("built_year" in agree or "built_where" in agree)): return None
+        # (2026-12-18 sample: Eagle / Eaglet and Thyra / Thyatira, names alike under other masters, were other ships)
+    if a["_o"] and b["_o"] and len(a["_o"]) > 3 and contr(a["_o"], b["_o"]): agree.append("owner")
+    if a["_p"] and b["_p"] and contr(a["_p"], b["_p"]): agree.append("home_port")
+    return nm, agree
+def order_gap(rep, links, st):
+    byvol = collections.defaultdict(list)
+    for i in rep: byvol[E[i]["vol"]].append(i)          # in printed order: E is loaded row by row
+    pairs_done = set()
+    for ser in SERIES:
+        ser = [v for v in ser if v in VOLS]
+        for va, vb in zip(ser, ser[1:]):
+            if (va, vb) in pairs_done: continue
+            pairs_done.add((va, vb))
+            A_, B_ = byvol[va], byvol[vb]
+            if not A_ or not B_: continue
+            pa = {i: k for k, i in enumerate(A_)}; pb = {j: k for k, j in enumerate(B_)}
+            root_b = collections.defaultdict(list)
+            for j in B_: root_b[find(j)].append(j)
+            anchors = sorted((pa[i], pb[root_b[find(i)][0]]) for i in A_ if len(root_b.get(find(i), ())) == 1)
+            anchors = lis(anchors)
+            st["order_anchors"] += len(anchors)
+            in_a = {find(i) for i in A_}; in_b = set(root_b)
+            # windows between anchors: entries whose ship is not in the other book
+            bounds = [(-1, -1)] + anchors + [(len(A_), len(B_))]
+            cand = []
+            for (a0, b0), (a1, b1) in zip(bounds, bounds[1:]):
+                WA = [A_[k] for k in range(a0 + 1, a1) if find(A_[k]) not in in_b]
+                WB = [B_[k] for k in range(b0 + 1, b1) if find(B_[k]) not in in_a]
+                if not WA or not WB or len(WA) * len(WB) > 400: continue
+                na = collections.Counter(E[i]["_n"] for i in WA); nb = collections.Counter(E[j]["_n"] for j in WB)
+                fits = []
+                for i in WA:
+                    for j in WB:
+                        f = order_fit(E[i], E[j])
+                        if not f: continue
+                        nm, agree = f
+                        unique = nm == "same" and na[E[i]["_n"]] == 1 and nb[E[j]["_n"]] == 1
+                        if agree or unique: fits.append((i, j, nm, agree))
+                ci = collections.Counter(f[0] for f in fits); cj = collections.Counter(f[1] for f in fits)
+                for i, j, nm, agree in fits:
+                    if ci[i] == 1 and cj[j] == 1: cand.append((i, j, nm, agree))
+                    else: st["order_ambiguous"] += 1
+            for i, j, nm, agree in cand:
+                a, b = find(i), find(j)
+                if a == b: continue
+                why = conflict(a, b)
+                if why: st["order_" + why] += 1; continue
+                union(a, b); links.append((5, i, j, ["order"] + agree, True if nm == "same" else None)); st["linked_by_order"] += 1
 
 def main():
     t0 = time.time()
@@ -473,6 +576,22 @@ def main():
             if why: st["gap_" + why] += 1; continue
             union(a, b); links.append((5, root, e, ["gap_fill"], None)); st["linked_by_gap_fill"] += 1
         print(f"  gap pass: {st['linked_by_gap_fill']:,} entries placed, {time.time()-t0:.0f}s", flush=True)
+
+    if not A.no_ordergap:
+        order_gap(rep, links, st)
+        print(f"  order pass: {st['linked_by_order']:,} entries placed, {time.time()-t0:.0f}s", flush=True)
+
+    if A.joins:
+        ix = {E[i]["entry_id"]: i for i in range(n)}
+        for r in csv.DictReader(open(A.joins, encoding="utf-8"), delimiter="\t"):
+            i, j = ix.get(r["entry_a"]), ix.get(r["entry_b"])
+            if i is None or j is None: st["join_entry_missing"] += 1; continue
+            a, b = find(i), find(j)
+            if a == b: st["join_already_joined"] += 1; continue
+            why = conflict(a, b)
+            if why: st["join_" + why] += 1; continue
+            union(a, b); links.append((5, i, j, [r["source"]], None)); st["linked_by_join"] += 1
+        print(f"  joins: {st['linked_by_join']:,} placed from {A.joins}, {time.time()-t0:.0f}s", flush=True)
 
     ships = collections.defaultdict(list)
     for i in range(n): ships[find(i)].append(i)
