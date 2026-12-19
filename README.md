@@ -20,11 +20,11 @@ repository's port gazetteer; a copy of that work is kept here (see *Places named
 |---|---|
 | Volumes | 81 (77 Lloyd's Register, 4 Universal Register) |
 | Ship entries | 1,182,195 |
-| Ships (this linking) | 267,415; 53% in one volume only |
+| Ships (this linking) | 267,928; 54% in one volume only |
 | Entries linked to another volume | 87.6% |
-| Live registry ids | 307,521 (124,597 in two or more volumes; 86,495 with an official number) |
+| Live registry ids | 308,034 (124,581 in two or more volumes; 86,583 with an official number) |
 
-Evidence on the 902,701 links between volumes:
+Evidence on the 902,188 links between volumes:
 
 | Tier | Links | What it needs |
 |---|---|---|
@@ -34,7 +34,7 @@ Evidence on the 902,701 links between volumes:
 
 Checks that do not depend on these tiers (`data/link_evaluation.txt`): among linked entries that both carry an
 official number, 13.1% disagree (an upper bound on wrong links among numbered ships; in the 1880s mostly
-misread numbers); in 6.5% of ships with two or more build years read, at least one lies more than 2 years
+misread numbers); in 6.1% of ships with two or more build years read, at least one lies more than 2 years
 from the ship's median (misreadings and wrong links together).
 
 Known weak spots: Lloyd's 1888 and 1889 (about 52% found again in the next book), 1892→1893 Sailing (52%),

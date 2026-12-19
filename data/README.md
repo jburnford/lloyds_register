@@ -48,7 +48,7 @@ One row per registry id, including ids retired by merging (`merged_into` names t
 
 ## entry_ids.tsv.gz
 
-`entry_id`, `vol`, `registry_id`: the registry id of every entry. In 761 ships, two entries share one registry
+`entry_id`, `vol`, `registry_id`: the registry id of every entry. In 757 ships, two entries share one registry
 key, and the entries of that ship then carry two ids; `ship_entries_linked.tsv.gz` gives the linker's grouping.
 
 ## ship_registry_entries.tsv.gz

@@ -39,7 +39,8 @@ Changes made in the link review of 2026-12-09 (each can be switched off to measu
             entry of one book whose ship is not in the other can only be the same ship as such an entry lying between
             the same two anchors in the other book. Within that window two entries link when their names agree (the
             same, or alike at 0.75, or one the tail of the other), no fact disagrees (and, when the names are only alike, masters
-            that differ count as disagreeing unless tons and build year or place agree) (tons more than 25% apart, build
+            that differ count as disagreeing unless tons and build year or place agree; and an entry with two or more
+            figures excused as slipped needs the same name and the same master) (tons more than 25% apart, build
             years more than 2, places built, official numbers), and either one fact agrees or the name occurs once on
             each side of the window; and each is the other's only such partner. A missing fact is no evidence either
             way: most entries left over are ones whose build year or place the OCR lost, which the scoring above needs.
@@ -292,19 +293,25 @@ def order_fit(a, b):
     if x == y: nm = "same"
     elif difflib.SequenceMatcher(None, x, y).ratio() >= .75 or (min(len(x), len(y)) >= 5 and (x.endswith(y) or y.endswith(x))): nm = "alike"
     else: return None
-    agree = []
+    agree = []; excused = 0
     ta, tb = tpair(a, b)
     if ta and tb:
         d = abs(ta - tb) / max(ta, tb)
-        if d > .25 and not slipped(a, b, "t"): return None
+        if d > .25:
+            if not slipped(a, b, "t"): return None
+            excused += 1
         if d <= .10: agree.append("tons")
     if a["_y"] and b["_y"]:
         d = abs(a["_y"] - b["_y"]); slack = 1 if (a["vol"] + b["vol"]).count("U") else 0
-        if d > 2 + slack and not slipped(a, b, "y"): return None
+        if d > 2 + slack:
+            if not slipped(a, b, "y"): return None
+            excused += 1
         if d <= 1 + slack: agree.append("built_year")
     if len(a["_w"]) > 2 and len(b["_w"]) > 2:
         c = contr(a["_w"], b["_w"])
-        if c is False and not slipped(a, b, "w"): return None
+        if c is False:
+            if not slipped(a, b, "w"): return None
+            excused += 1
         if c: agree.append("built_where")
     o = on_rel(a, b)
     if o == "different": return None
@@ -315,6 +322,9 @@ def order_fit(a, b):
         # (2026-12-18 sample: Eagle / Eaglet and Thyra / Thyatira, names alike under other masters, were other ships)
     if a["_o"] and b["_o"] and len(a["_o"]) > 3 and contr(a["_o"], b["_o"]): agree.append("owner")
     if a["_p"] and b["_p"] and contr(a["_p"], b["_p"]): agree.append("home_port")
+    # two or more figures excused as slipped: the entry is too garbled to place by order alone; it needs the same name and
+    # the same master (2026-12-18: an official number alone let in other ships of one name, 1890s sailing books)
+    if excused >= 2 and not (nm == "same" and a["_m"] and b["_m"] and contr(a["_m"], b["_m"])): return None
     return nm, agree
 def order_gap(rep, links, st):
     byvol = collections.defaultdict(list)

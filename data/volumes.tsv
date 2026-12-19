@@ -19,8 +19,8 @@ vol	year	publication	book	archive_id	archive_url	entries	entries_linked_pct
 1844	1844	Lloyd's Register		HECROS1844	https://archive.org/details/HECROS1844	12876	87
 1845	1845	Lloyd's Register		HECROS1845	https://archive.org/details/HECROS1845	12469	88
 1846	1846	Lloyd's Register		HECROS1846	https://archive.org/details/HECROS1846	12840	86
-1847	1847	Lloyd's Register		HECROS1847	https://archive.org/details/HECROS1847	11227	90
-1848	1848	Lloyd's Register		HECROS1848	https://archive.org/details/HECROS1848	12953	84
+1847	1847	Lloyd's Register		HECROS1847	https://archive.org/details/HECROS1847	11227	89
+1848	1848	Lloyd's Register		HECROS1848	https://archive.org/details/HECROS1848	12953	83
 1849	1849	Lloyd's Register		HECORS1849	https://archive.org/details/HECORS1849	10715	87
 1850	1850	Lloyd's Register		HECROS1850	https://archive.org/details/HECROS1850	12500	84
 1851	1851	Lloyd's Register		HECROS1851	https://archive.org/details/HECROS1851	12559	85
@@ -68,7 +68,7 @@ vol	year	publication	book	archive_id	archive_url	entries	entries_linked_pct
 1892St	1892	Lloyd's Register	steamers	HECROS1892ST	https://archive.org/details/HECROS1892ST	12644	85
 1893St	1893	Lloyd's Register	steamers	HECROS1893ST	https://archive.org/details/HECROS1893ST	10354	88
 1893SV	1893	Lloyd's Register	sailing vessels	HECROS1893SV	https://archive.org/details/HECROS1893SV	16068	86
-1894SV	1894	Lloyd's Register	sailing vessels	HECROS1894SV	https://archive.org/details/HECROS1894SV	20795	91
+1894SV	1894	Lloyd's Register	sailing vessels	HECROS1894SV	https://archive.org/details/HECROS1894SV	20795	90
 1894St	1894	Lloyd's Register	steamers	HECROS1894ST	https://archive.org/details/HECROS1894ST	12923	85
 1895St	1895	Lloyd's Register	steamers	Lloyds-Register-of-Shipping-1895-Steamers	https://archive.org/details/Lloyds-Register-of-Shipping-1895-Steamers	3536	88
 1896SV	1896	Lloyd's Register	sailing vessels	HECROS1896SV	https://archive.org/details/HECROS1896SV	17672	93
@@ -76,7 +76,7 @@ vol	year	publication	book	archive_id	archive_url	entries	entries_linked_pct
 1897St	1897	Lloyd's Register	steamers	HECROS1897ST	https://archive.org/details/HECROS1897ST	13429	84
 1898SV	1898	Lloyd's Register	sailing vessels	HECROS1898SV	https://archive.org/details/HECROS1898SV	13908	84
 1898St	1898	Lloyd's Register	steamers	HECROS1898ST	https://archive.org/details/HECROS1898ST	14736	85
-1899SV	1899	Lloyd's Register	sailing vessels	HECROS1899SV	https://archive.org/details/HECROS1899SV	11264	78
+1899SV	1899	Lloyd's Register	sailing vessels	HECROS1899SV	https://archive.org/details/HECROS1899SV	11264	77
 1899St	1899	Lloyd's Register	steamers	HECROS1899ST	https://archive.org/details/HECROS1899ST	16252	72
 1900SV	1900	Lloyd's Register	sailing vessels	HECROSSV1900	https://archive.org/details/HECROSSV1900	12543	74
 1900St	1900	Lloyd's Register	steamers	HECROS1900ST	https://archive.org/details/HECROS1900ST	14691	65
