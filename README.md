@@ -14,17 +14,17 @@ repository's port gazetteer; a copy of that work is kept here (see *Places named
 - Ids stand until the links behind them have been checked against the page images.
 - Figures for every run, what was checked and what was not, are in the review notes.
 
-## In numbers (run 20, 2026-12-19)
+## In numbers (run 21, 2026-12-19)
 
 | | |
 |---|---|
 | Volumes | 81 (77 Lloyd's Register, 4 Universal Register) |
 | Ship entries | 1,170,291 with a name (1,182,124 rows) |
-| Ships (this linking) | 242,259; 49% in one volume only |
-| Entries linked to another volume | 89.6% |
-| Live registry ids | 298,638 (123,830 in two or more volumes; 85,639 with an official number) |
+| Ships (this linking) | 241,516; 49% in one volume only |
+| Entries linked to another volume | 89.7% |
+| Live registry ids | 298,923 (123,640 in two or more volumes; 84,078 with an official number) |
 
-Evidence on the 913,861 links between volumes:
+Evidence on the 914,604 links between volumes:
 
 | Tier | Links | What it needs |
 |---|---|---|
@@ -33,7 +33,7 @@ Evidence on the 913,861 links between volumes:
 | Weak | 3% | less than that |
 
 Checks that do not depend on these tiers (`data/link_evaluation.txt`): among linked entries that both carry an
-official number, 13.4% disagree (an upper bound on wrong links among numbered ships; in the 1880s mostly
+official number, 11.7% disagree (an upper bound on wrong links among numbered ships; in the 1880s mostly
 misread numbers); in 6.6% of ships with two or more build years read, at least one lies more than 2 years
 from the ship's median (misreadings and wrong links together).
 

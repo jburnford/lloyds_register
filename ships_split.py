@@ -55,12 +55,28 @@ def split(text):
 # ---- added in the link review (see REPORT.md) ----
 LATE_RIG = {"Scw", "Sew", "ScwStm", "SewStm", "ScwSr", "SewSr", "Stm", "Pad", "Pdl", "Bkn", "Ktch", "Dy", "Wk"}
 OFFNO = re.compile(r"(?<![\d.,/])(\d{3,5})(?![\d,./]|\s?HP|\s?yrs|\s?mo)")
-def official_no(name_cell, rest):
-    """The first free-standing 3-5 digit number in the name cell, else in the first small-type note. A candidate only."""
-    for text in (name_cell, rest.split("notes:", 1)[1].split("¦")[0] if "notes:" in rest else ""):
+PAIR = re.compile(r"(?<![\d.,/])(\d{2,5}) (\d{2,5})(?![\d,./]| ?HP| ?ft| ?tons?| ?ts\b| ?lb| ?yrs| ?mo)")
+SIGNAL = re.compile(r" ?[A-Z]\. ?[A-Z]\. ?[A-Z]\.? ?[A-Z]|\s[A-Z]{4}\b")
+def official_no(name_cell, rest, tons="", year=1877):
+    """The first free-standing 3-5 digit number in the name cell, else in the first small-type note. A candidate only.
+    A tonnage is not taken (2026-12-19). A ship without an official number (foreign ships, or the cell lost) has its
+    gross and net tons as the first figures of the notes ("292 257", "Iron 2499 2317", "502"), and they were read as
+    its number. A figure is a tonnage when a second figure follows it that could be its net tons (0.35 to 1 times
+    it); when it stands in such a pair further along the notes; or, from 1874, when no pair follows in the notes, no
+    signal letters follow the figure, and it lies between 0.6 and 2 times the register tons. (Before 1874 the notes
+    give no tonnage for sailing ships, and low official numbers are common: "129 ¦ pt I.B.".)"""
+    pair = lambda m: m and .35 * int(m.group(1)) <= int(m.group(2)) <= int(m.group(1))
+    notes = rest.split("notes:", 1)[1].split("¦") if "notes:" in rest else [""]
+    later = [m for c in notes[1:] for m in PAIR.finditer(c) if pair(m)]
+    t = int(tons) if tons.isdigit() else 0
+    for text in (name_cell, notes[0]):
         for m in OFFNO.finditer(text):
             if text[max(0, m.start() - 4):m.start()].strip().lower().endswith(("no", "no.")): continue
-            return m.group(1)
+            n = m.group(1)
+            if pair(PAIR.match(text, m.start())): return ""
+            if any(n in p.groups() for p in later): return ""
+            if not later and not SIGNAL.match(text, m.end()) and year >= 1874 and t and .6 * t <= int(n) <= 2 * t: return ""
+            return n
     return ""
 NOTE_RX = re.compile(r"(?:^|\s)(?:\d{3,6}\b|[rRfF]\.? ?& ?[YZ]|Iron\b|Steel\b|Comp\b|Cem\b|MC\b|pt\.? ?I\.?B|I\.B\.|overpt|soverpt|ptr\.|Y\.?M\.|\(late|\(ex|\d+ ?HP|Asp\.|c\.f\.|lm\.|New named|[sS]\.[sS]\.|ND\.|Drp\.|Srprs|Rest\.)")
 def clean_name_cell(text):
@@ -133,7 +149,7 @@ if __name__ == "__main__":
             out.append({"entry_id": f"{vol}_{n:05d}", "vol": vol, "year": r["year"], "book": r["book"], "chunk": r["chunk"], "no_as_printed": r["no_as_printed"],
                         "ship_name": full, "name_basis": basis, "rig": rig, "master": master, "marks": smarks,
                         **{k: cols.get(k, r[k]) for k in ("tons", "built_where", "built_when", "owners", "port_belonging_to", "survey_port", "destined_voyage", "name_rig_master")},
-                        "official_no": official_no(r["name_rig_master"].split("¦")[0], r["rest"]) if int(r["year"]) >= 1872 else ""})
+                        "official_no": official_no(r["name_rig_master"].split("¦")[0], r["rest"], cols.get("tons", r["tons"]), int(r["year"])) if int(r["year"]) >= 1872 else ""})
         with open(f"{OUT}/entries_{vol}.tsv", "w", newline="", encoding="utf-8") as fh:
             w = csv.DictWriter(fh, list(out[0]), delimiter="\t", lineterminator="\n"); w.writeheader(); w.writerows(out)
         # are printed names in alphabetical order? a name out of order is a likely misreading or a split error

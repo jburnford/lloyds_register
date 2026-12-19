@@ -1,24 +1,24 @@
-==== run 20: run 19 + rows that are not entries left out, notes not taken for names, same-volume copies joined, build and owner cells put back in their columns
-COUNTS  1,170,291 entries -> 242,259 ship ids; 118,757 ids (49%) in one volume only; 89.6% of entries linked to another volume
-   linked % by volume: 1830S:88 1830U:86 1831S:91 1831U:91 1832S:93 1832U:92 1833S:90 1833U:90 1834:85 1835:86 1836:87 1837:91 1838:83 1839:85 1840:89 1841:88 1842:88 1844:89 1845:90 1846:89 1847:91 1848:86 1849:89 1850:88 1851:87 1852:88 1853:90 1854:89 1855:90 1856:90 1857:86 1858:90 1859:90 1860:90 1861:88 1862:84 1863:93 1864:91 1865:89 1866:91 1867:89 1868:88 1869:85 1870:99 1871:99 1872:99 1873:84 1874:98 1875:98 1876:96 1877:96 1878:98 1879:97 1880:97 1881:93 1882:96 1883:92 1884:96 1885:96 1886:88 1887:93 1888:91 1888UR:96 1889:83 1890:91 1892SV:87 1892St:86 1893St:89 1893SV:89 1894SV:91 1894St:86 1895St:88 1896SV:93 1897SV:93 1897St:85 1898SV:86 1898St:86 1899SV:79 1899St:74 1900SV:77 1900St:66
-1. OFFICIAL NUMBERS ON LINKS (1872-1900; the held-out half of the numbers only): of 98,594 links between entries that both carry a number: same 76,000 (77.1%), one digit off 9,428 (9.6%), different 13,166 (13.35%)
+==== run 21: run 20 + tonnages not taken as official numbers, 1872-85
+COUNTS  1,170,291 entries -> 241,516 ship ids; 118,204 ids (49%) in one volume only; 89.7% of entries linked to another volume
+   linked % by volume: 1830S:88 1830U:86 1831S:91 1831U:91 1832S:93 1832U:92 1833S:90 1833U:90 1834:85 1835:86 1836:87 1837:91 1838:83 1839:85 1840:89 1841:88 1842:88 1844:89 1845:90 1846:89 1847:91 1848:86 1849:89 1850:88 1851:87 1852:88 1853:90 1854:89 1855:90 1856:90 1857:86 1858:90 1859:90 1860:90 1861:88 1862:84 1863:93 1864:91 1865:89 1866:91 1867:89 1868:88 1869:85 1870:99 1871:99 1872:99 1873:84 1874:98 1875:98 1876:96 1877:97 1878:98 1879:98 1880:97 1881:94 1882:96 1883:92 1884:96 1885:96 1886:88 1887:93 1888:91 1888UR:96 1889:83 1890:91 1892SV:87 1892St:86 1893St:89 1893SV:89 1894SV:91 1894St:86 1895St:88 1896SV:93 1897SV:93 1897St:85 1898SV:86 1898St:86 1899SV:79 1899St:74 1900SV:77 1900St:66
+1. OFFICIAL NUMBERS ON LINKS (1872-1900; the held-out half of the numbers only): of 97,233 links between entries that both carry a number: same 76,395 (78.6%), one digit off 9,455 (9.7%), different 11,383 (11.71%)
    'different' = wrong link, or a number misread in two or more digits, or (1872-75) another number in the notes taken for it. An upper bound on wrong links among numbered ships.
-   SAME NUMBER, TWO VOLUMES (name_same): 65,225 pairs, 61,130 in one ship (93.7%), 4,095 left apart
-   SAME NUMBER, TWO VOLUMES (name_differs_year_same): 11,017 pairs, 8,889 in one ship (80.7%), 2,128 left apart
+   SAME NUMBER, TWO VOLUMES (name_same): 65,242 pairs, 61,144 in one ship (93.7%), 4,098 left apart
+   SAME NUMBER, TWO VOLUMES (name_differs_year_same): 10,989 pairs, 8,882 in one ship (80.8%), 2,107 left apart
    Shows missed links among ships with a number read alike twice. Says nothing about 1830-1871 or about ships without numbers (most foreign ships).
 2. MISSING BETWEEN: ships in the volume before and the volume after, but not in the one between
    1830-33 Shipowners      1,551 of  20,392    7.6%
    1830-33 Underwriters    1,323 of  25,123    5.3%
    1834-1850              13,086 of 114,929   11.4%
-   1851-1863              11,196 of 101,789   11.0%
-   1864-1889 Lloyd's      25,753 of 217,256   11.9%
-   1886-1890 Universal     5,330 of  47,003   11.3%
-   1892-1900 steamers     10,678 of  35,941   29.7%
-   1892-1900 sailing      10,087 of  60,415   16.7%
-   worst volumes: 1895St 74.9%, 1899SV 32.9%, 1893SV 31.3%, 1889 30.8%, 1893St 26.8%, 1888 22.3%, 1849 20.2%, 1862 18.6%, 1883 18.6%, 1898SV 18.2%
+   1851-1863              11,196 of 101,786   11.0%
+   1864-1889 Lloyd's      25,412 of 218,410   11.6%
+   1886-1890 Universal     5,331 of  47,011   11.3%
+   1892-1900 steamers     10,683 of  35,951   29.7%
+   1892-1900 sailing      10,088 of  60,425   16.7%
+   worst volumes: 1895St 74.8%, 1899SV 32.9%, 1893SV 31.3%, 1889 30.7%, 1893St 26.8%, 1888 22.3%, 1849 20.2%, 1862 18.6%, 1898SV 18.2%, 1899St 18.0%
    A missed link, a ship truly left out for a year, a page not scanned or an entry not parsed all count here. Wrong merges can lower it, so read it with 3.
-3. CONFLICTS INSIDE SHIPS (123,502 ships in 2+ volumes): build years more than 2 from the ship's median 7,117 (6.64%); a tonnage more than 25% from the median 13,747 (11.66%); an entry off on BOTH at once 817
+3. CONFLICTS INSIDE SHIPS (123,312 ships in 2+ volumes): build years more than 2 from the ship's median 7,121 (6.65%); a tonnage more than 25% from the median 13,759 (11.68%); an entry off on BOTH at once 819
    Year or tons alone mixes wrong merges with misreadings and real re-measurement. 'Both at once' is close to a count of ships holding a wrong entry, but misses wrong merges of similar ships.
 4. SAME-VOLUME REPEATS: 274 extra ship ids that are a second copy of an entry in the same volume (same name, tons, build year, master)
-5. NAMES: 25.3% of entries in multi-volume ships carry a name other than their ship's consensus name; 46,453 entries and 13,165 ship ids have a name holding a digit or a rig/material word (Iron, Scw, Bk, Sr ...)
+5. NAMES: 25.4% of entries in multi-volume ships carry a name other than their ship's consensus name; 46,453 entries and 13,117 ship ids have a name holding a digit or a rig/material word (Iron, Scw, Bk, Sr ...)
    The first is not an error rate: renamings and spelling variants are real. The second counts plainly broken names.

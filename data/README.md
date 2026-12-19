@@ -1,6 +1,7 @@
 # Data
 
-Run 20 (2026-12-19): run 19 with rows that are not ship entries left out (lists of subscribers, rows the OCR
+Run 21 (2026-12-19): run 20 with tonnages no longer taken for official numbers in the 1872-1885 books
+(`official_no()` in `ships_split.py`; 9,848 readings left out). Run 20 (2026-12-19): run 19 with rows that are not ship entries left out (lists of subscribers, rows the OCR
 repeated), notes no longer taken for names, copies of an entry within one volume joined, and the build and owner
 cells of 1834-1885 put back in their columns (`not_names.py`, `slipped.py`, `link_ships.py`; see
 `LINK_REVIEW_2026-12-19_one_volume.md`). Run 19 (2026-12-19): run 18 with names compared without the rig and material marks the OCR ran into them
@@ -53,7 +54,7 @@ One row per registry id, including ids retired by merging (`merged_into` names t
 
 ## entry_ids.tsv.gz
 
-`entry_id`, `vol`, `registry_id`: the registry id of every entry. In 507 ships, two entries share one registry
+`entry_id`, `vol`, `registry_id`: the registry id of every entry. In 509 ships, two entries share one registry
 key, and the entries of that ship then carry two ids; `ship_entries_linked.tsv.gz` gives the linker's grouping.
 
 ## ship_registry_entries.tsv.gz

@@ -80,9 +80,26 @@ run 19): the registry never retires an id, and the rows left out here had ids.
   rows; the note used to block a link, and an empty place does not. Some of the roughly 5,500 links added by
   step 3 are likely wrong.
 
+## Run 21: tonnages read as official numbers
+
+From 1874 the small type under a name gives the gross and net tons. Where a ship has no official number (foreign
+ships) or the cell was lost, `official_no()` in `ships_split.py` took the tonnage as the number: "292 257",
+"Iron 2499 2317", "502". It now leaves a figure out when a second figure follows that could be its net tons,
+when it stands in such a pair further along the notes, or (from 1874, with no pair and no signal letters) when
+it lies between 0.6 and 2 times the register tons.
+
+- 9,848 of the 140,262 numbers of 1872-1885 are dropped; no other column changes. Of the 6,710 dropped numbers
+  whose ship has two or more numbers left, 6,650 differ from the ship's usual number.
+- Run 21 (spark `linkrun21`): 241,516 ships, 118,204 in one volume only
+  (49%), 89.7% of entries linked. Held-out official numbers that differ fall from 13.35% to 11.71%. Entries off
+  on both year and tons 817 -> 819; build years more than 2 off 6.64% -> 6.65%.
+- Registry: 240,405 ships found by their entries, 19 by facts, 1,092 ids minted, 807 merged; 392,323 ids, 298,923
+  live (123,640 in two or more volumes; 84,078 with an official number, 85,639 before).
+- Not touched: numbers misread by a digit or cut short ("5875" for 85875) stay as read; `offno_1870s.py`, which
+  already refused pairs for 1877-1885, is unchanged.
+
 ## Not done
 
-- `official_no()` for rows without a number column.
 - Build ages printed as "7mo." are not read as a year.
 - 1886-1900 columns: the same signs are as common among linked ships there, so nothing was changed.
 - Masters run into the name in the 1899-1900 steamer books.
