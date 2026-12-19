@@ -14,27 +14,27 @@ repository's port gazetteer; a copy of that work is kept here (see *Places named
 - Ids stand until the links behind them have been checked against the page images.
 - Figures for every run, what was checked and what was not, are in the review notes.
 
-## In numbers (run 18, 2026-12-18)
+## In numbers (run 19, 2026-12-19)
 
 | | |
 |---|---|
 | Volumes | 81 (77 Lloyd's Register, 4 Universal Register) |
 | Ship entries | 1,182,195 |
-| Ships (this linking) | 267,928; 54% in one volume only |
-| Entries linked to another volume | 87.6% |
-| Live registry ids | 308,034 (124,581 in two or more volumes; 86,583 with an official number) |
+| Ships (this linking) | 263,323; 53% in one volume only |
+| Entries linked to another volume | 88.0% |
+| Live registry ids | 305,756 (124,425 in two or more volumes; 86,263 with an official number) |
 
-Evidence on the 902,188 links between volumes:
+Evidence on the 906,708 links between volumes:
 
 | Tier | Links | What it needs |
 |---|---|---|
-| Strong | 78% | the same name, the same build year, and the same tonnage, place built or official number; at least three facts in all |
-| Good | 19% | the name and two facts, or four facts without the name |
-| Weak | 4% | less than that |
+| Strong | 80% | the same name, the same build year, and the same tonnage, place built or official number; at least three facts in all |
+| Good | 17% | the name and two facts, or four facts without the name |
+| Weak | 3% | less than that |
 
 Checks that do not depend on these tiers (`data/link_evaluation.txt`): among linked entries that both carry an
-official number, 13.1% disagree (an upper bound on wrong links among numbered ships; in the 1880s mostly
-misread numbers); in 6.1% of ships with two or more build years read, at least one lies more than 2 years
+official number, 13.2% disagree (an upper bound on wrong links among numbered ships; in the 1880s mostly
+misread numbers); in 6.2% of ships with two or more build years read, at least one lies more than 2 years
 from the ship's median (misreadings and wrong links together).
 
 Known weak spots: Lloyd's 1888 and 1889 (about 52% found again in the next book), 1892→1893 Sailing (52%),
@@ -47,10 +47,13 @@ Education Centre (`HECROS…`), two from Google's scans (`lloydsregisters28unkng
 `data/volumes.tsv` gives each volume's archive id and link. The books are public domain; the scans and the
 OCR text are not in this repository.
 
-Run 18 also uses the vessel catalogue of the Lloyd's Register Foundation Heritage & Education Centre
+Runs 18 and 19 also use the vessel catalogue of the Lloyd's Register Foundation Heritage & Education Centre
 (heritage.lrfoundation.org.uk, Vessel IDs), under its educational licence: where two of our ships match one
 Vessel ID on name, build year and place and their tonnages agree, the linker joins them (`match_lrf.py`). The
-catalogue itself is not in this repository.
+catalogue itself is not in this repository. In run 19, 48,988 of the catalogue's 55,582 Vessel IDs match one or
+more of our ships. Of the rest, about half are names we hold only for other ships of that name, and some are
+names misread on one side or the other, records that are not ships (boilers, machinery, unnamed yard numbers) or
+ships built in 1900; about 2,000 are not found in the OCR text within four years of their building.
 
 ## Data (`data/`)
 
@@ -78,6 +81,10 @@ Run in a working folder that holds the Chandra output, one folder per volume, in
 | 6 | `link_ships.py --workers N` | `ship_entries_linked.tsv`, `ship_links.tsv` |
 | 7 | `evaluate_links.py ship_entries_linked.tsv "label"` | `link_evaluation.txt` |
 | 8 | `registry.py` | `ship_registry.tsv`, `ship_registry_entries.tsv` |
+| (9) | `match_lrf.py --lrf DIR --out DIR` | matches to the Heritage Centre vessel catalogue (downloaded separately, kept outside the repository); uses `place_districts.tsv` |
+
+`link_ships.py` and `match_lrf.py` compare names through `shipname.py` (rig and material marks the OCR ran into a
+name taken off, ligatures written out); `registry.py` keeps its own name key, so entry keys do not change.
 
 **Step 6, memory.** With 1.18 million entries the linker needs more than 21 GB with 3 workers. On a machine
 with ~90 GB free, 8 workers take about five minutes.

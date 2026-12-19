@@ -1,7 +1,9 @@
 # Data
 
-Run 18 (2026-12-18): run 17 plus the order-based gap fill and joins from the Lloyd's Register Foundation
-Heritage Centre catalogue (see `link_ships.py`). Tab-separated UTF-8; the large files are gzipped. Everything here is machine-read and
+Run 19 (2026-12-19): run 18 with names compared without the rig and material marks the OCR ran into them
+("Syrian Scw", "Aconcagua I Bk") and with ligatures written out (`shipname.py`). Run 18 (2026-12-18): run 17 plus
+the order-based gap fill and joins from the Lloyd's Register Foundation Heritage Centre catalogue (see
+`link_ships.py`). Tab-separated UTF-8; the large files are gzipped. Everything here is machine-read and
 provisional: read the review notes in the repository root before relying on a figure.
 
 ## volumes.tsv

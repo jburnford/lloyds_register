@@ -53,6 +53,9 @@ Changes made in the link review of 2026-12-09 (each can be switched off to measu
             evidence against, when the masters (or official numbers) agree. Chandra often lets a single column slip a row against the names: between consecutive
             books, 55-75% of the tons and year conflicts of ships with one name and one master in both match a
             neighbour's figure, against about 10% by chance. Checked on the page images (1858 p.504, 1850 p.457).
+  names     (2026-12-19) names are compared through shipname.name_key: rig, material and deck marks that the OCR
+            ran into the name are taken off its end ("Syrian Scw", "Aconcagua I Bk"), and ligatures and accents written
+            out (Phœbus, Nordenskjöld). Before, "Syrian Scw" and "Syrian" were two names.
 Scoring runs on several processes; the result does not depend on their number.
 """
 import csv, re, collections, difflib, itertools, sys, os, argparse, statistics, time, zlib
@@ -75,7 +78,8 @@ VOLS = tuple(v for v in ALL_VOLS if not A.vols or v in A.vols.split(","))
 VI = {v: i for i, v in enumerate(ALL_VOLS)}
 
 norm = lambda s: re.sub(r"[^a-z]", "", s.lower())
-def nname(s): return norm(re.sub(r"\b(the|of)\b", "", s.lower()).replace("&", "and"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from shipname import name_key as nname     # rig and material marks off the end, ligatures written out (2026-12-19)
 def surname(s):
     t = [w for w in re.findall(r"[A-Za-z']+", s) if len(w) > 2]
     return norm(t[-1]) if t else ""

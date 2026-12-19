@@ -19,7 +19,7 @@ vol	year	publication	book	archive_id	archive_url	entries	entries_linked_pct
 1844	1844	Lloyd's Register		HECROS1844	https://archive.org/details/HECROS1844	12876	87
 1845	1845	Lloyd's Register		HECROS1845	https://archive.org/details/HECROS1845	12469	88
 1846	1846	Lloyd's Register		HECROS1846	https://archive.org/details/HECROS1846	12840	86
-1847	1847	Lloyd's Register		HECROS1847	https://archive.org/details/HECROS1847	11227	89
+1847	1847	Lloyd's Register		HECROS1847	https://archive.org/details/HECROS1847	11227	90
 1848	1848	Lloyd's Register		HECROS1848	https://archive.org/details/HECROS1848	12953	83
 1849	1849	Lloyd's Register		HECORS1849	https://archive.org/details/HECORS1849	10715	87
 1850	1850	Lloyd's Register		HECROS1850	https://archive.org/details/HECROS1850	12500	84
@@ -38,45 +38,45 @@ vol	year	publication	book	archive_id	archive_url	entries	entries_linked_pct
 1863	1863	Lloyd's Register		HECROS1863	https://archive.org/details/HECROS1863	12985	90
 1864	1864	Lloyd's Register		HECROS1864	https://archive.org/details/HECROS1864	13086	90
 1865	1865	Lloyd's Register		HECROS1865	https://archive.org/details/HECROS1865	12594	88
-1866	1866	Lloyd's Register		HECROS1866	https://archive.org/details/HECROS1866	13020	89
-1867	1867	Lloyd's Register		HECROS1867	https://archive.org/details/HECROS1867	13291	87
+1866	1866	Lloyd's Register		HECROS1866	https://archive.org/details/HECROS1866	13020	90
+1867	1867	Lloyd's Register		HECROS1867	https://archive.org/details/HECROS1867	13291	88
 1868	1868	Lloyd's Register		HECROS1868	https://archive.org/details/HECROS1868	13731	85
 1869	1869	Lloyd's Register		HECROS1869	https://archive.org/details/HECROS1869	13698	83
-1870	1870	Lloyd's Register		HECROS1870	https://archive.org/details/HECROS1870	10606	98
+1870	1870	Lloyd's Register		HECROS1870	https://archive.org/details/HECROS1870	10606	99
 1871	1871	Lloyd's Register		HECROS1871	https://archive.org/details/HECROS1871	10920	98
 1872	1872	Lloyd's Register		HECROS1872	https://archive.org/details/HECROS1872	11127	98
-1873	1873	Lloyd's Register		lloydsregisters29unkngoog	https://archive.org/details/lloydsregisters29unkngoog	16823	79
+1873	1873	Lloyd's Register		lloydsregisters29unkngoog	https://archive.org/details/lloydsregisters29unkngoog	16823	80
 1874	1874	Lloyd's Register		HECROS1874	https://archive.org/details/HECROS1874	14955	93
-1875	1875	Lloyd's Register		HECROS1875	https://archive.org/details/HECROS1875	14644	96
+1875	1875	Lloyd's Register		HECROS1875	https://archive.org/details/HECROS1875	14644	97
 1876	1876	Lloyd's Register		HECROS1876	https://archive.org/details/HECROS1876	15032	91
-1877	1877	Lloyd's Register		HECROS1877	https://archive.org/details/HECROS1877	16281	93
+1877	1877	Lloyd's Register		HECROS1877	https://archive.org/details/HECROS1877	16281	94
 1878	1878	Lloyd's Register		HECROS1878	https://archive.org/details/HECROS1878	15898	95
 1879	1879	Lloyd's Register		HECROS1879	https://archive.org/details/HECROS1879	16567	92
 1880	1880	Lloyd's Register		HECROS1880	https://archive.org/details/HECROS1880	16187	94
 1881	1881	Lloyd's Register		HECROS1881	https://archive.org/details/HECROS1881	15446	89
-1882	1882	Lloyd's Register		HECROS1882	https://archive.org/details/HECROS1882	14270	91
+1882	1882	Lloyd's Register		HECROS1882	https://archive.org/details/HECROS1882	14270	93
 1883	1883	Lloyd's Register		HECROS1883	https://archive.org/details/HECROS1883	15326	85
 1884	1884	Lloyd's Register		HECROS1884	https://archive.org/details/HECROS1884	16196	91
-1885	1885	Lloyd's Register		HECROS1885	https://archive.org/details/HECROS1885	14561	90
-1886	1886	Universal Register		HECROS1886	https://archive.org/details/HECROS1886	32249	85
-1887	1887	Universal Register		HECROS1887	https://archive.org/details/HECROS1887	36715	91
-1888	1888	Lloyd's Register		HECROS1888	https://archive.org/details/HECROS1888	11777	90
+1885	1885	Lloyd's Register		HECROS1885	https://archive.org/details/HECROS1885	14561	92
+1886	1886	Universal Register		HECROS1886	https://archive.org/details/HECROS1886	32249	87
+1887	1887	Universal Register		HECROS1887	https://archive.org/details/HECROS1887	36715	92
+1888	1888	Lloyd's Register		HECROS1888	https://archive.org/details/HECROS1888	11777	91
 1888UR	1888	Universal Register		HESROSU1888	https://archive.org/details/HESROSU1888	30172	95
-1889	1889	Lloyd's Register		lloydsregisters28unkngoog	https://archive.org/details/lloydsregisters28unkngoog	11947	81
-1890	1890	Universal Register		HECROS1890	https://archive.org/details/HECROS1890	33978	89
+1889	1889	Lloyd's Register		lloydsregisters28unkngoog	https://archive.org/details/lloydsregisters28unkngoog	11947	82
+1890	1890	Universal Register		HECROS1890	https://archive.org/details/HECROS1890	33978	90
 1892SV	1892	Lloyd's Register	sailing vessels	HECROS1892SV	https://archive.org/details/HECROS1892SV	18637	87
 1892St	1892	Lloyd's Register	steamers	HECROS1892ST	https://archive.org/details/HECROS1892ST	12644	85
 1893St	1893	Lloyd's Register	steamers	HECROS1893ST	https://archive.org/details/HECROS1893ST	10354	88
-1893SV	1893	Lloyd's Register	sailing vessels	HECROS1893SV	https://archive.org/details/HECROS1893SV	16068	86
-1894SV	1894	Lloyd's Register	sailing vessels	HECROS1894SV	https://archive.org/details/HECROS1894SV	20795	90
+1893SV	1893	Lloyd's Register	sailing vessels	HECROS1893SV	https://archive.org/details/HECROS1893SV	16068	87
+1894SV	1894	Lloyd's Register	sailing vessels	HECROS1894SV	https://archive.org/details/HECROS1894SV	20795	91
 1894St	1894	Lloyd's Register	steamers	HECROS1894ST	https://archive.org/details/HECROS1894ST	12923	85
 1895St	1895	Lloyd's Register	steamers	Lloyds-Register-of-Shipping-1895-Steamers	https://archive.org/details/Lloyds-Register-of-Shipping-1895-Steamers	3536	88
 1896SV	1896	Lloyd's Register	sailing vessels	HECROS1896SV	https://archive.org/details/HECROS1896SV	17672	93
 1897SV	1897	Lloyd's Register	sailing vessels	HECROS1897SV	https://archive.org/details/HECROS1897SV	16859	93
 1897St	1897	Lloyd's Register	steamers	HECROS1897ST	https://archive.org/details/HECROS1897ST	13429	84
-1898SV	1898	Lloyd's Register	sailing vessels	HECROS1898SV	https://archive.org/details/HECROS1898SV	13908	84
+1898SV	1898	Lloyd's Register	sailing vessels	HECROS1898SV	https://archive.org/details/HECROS1898SV	13908	85
 1898St	1898	Lloyd's Register	steamers	HECROS1898ST	https://archive.org/details/HECROS1898ST	14736	85
-1899SV	1899	Lloyd's Register	sailing vessels	HECROS1899SV	https://archive.org/details/HECROS1899SV	11264	77
-1899St	1899	Lloyd's Register	steamers	HECROS1899ST	https://archive.org/details/HECROS1899ST	16252	72
-1900SV	1900	Lloyd's Register	sailing vessels	HECROSSV1900	https://archive.org/details/HECROSSV1900	12543	74
+1899SV	1899	Lloyd's Register	sailing vessels	HECROS1899SV	https://archive.org/details/HECROS1899SV	11264	78
+1899St	1899	Lloyd's Register	steamers	HECROS1899ST	https://archive.org/details/HECROS1899ST	16252	73
+1900SV	1900	Lloyd's Register	sailing vessels	HECROSSV1900	https://archive.org/details/HECROSSV1900	12543	75
 1900St	1900	Lloyd's Register	steamers	HECROS1900ST	https://archive.org/details/HECROS1900ST	14691	65
