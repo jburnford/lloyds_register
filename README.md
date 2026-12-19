@@ -14,27 +14,27 @@ repository's port gazetteer; a copy of that work is kept here (see *Places named
 - Ids stand until the links behind them have been checked against the page images.
 - Figures for every run, what was checked and what was not, are in the review notes.
 
-## In numbers (run 17, 2026-12-16)
+## In numbers (run 18, 2026-12-18)
 
 | | |
 |---|---|
 | Volumes | 81 (77 Lloyd's Register, 4 Universal Register) |
 | Ship entries | 1,182,195 |
-| Ships (this linking) | 286,716; 57% in one volume only |
-| Entries linked to another volume | 85.9% |
-| Live registry ids | 324,388 (123,109 in two or more volumes; 87,837 with an official number) |
+| Ships (this linking) | 267,415; 53% in one volume only |
+| Entries linked to another volume | 87.6% |
+| Live registry ids | 307,521 (124,597 in two or more volumes; 86,495 with an official number) |
 
-Evidence on the 883,400 links between volumes:
+Evidence on the 902,701 links between volumes:
 
 | Tier | Links | What it needs |
 |---|---|---|
-| Strong | 79% | the same name, the same build year, and the same tonnage, place built or official number; at least three facts in all |
+| Strong | 78% | the same name, the same build year, and the same tonnage, place built or official number; at least three facts in all |
 | Good | 19% | the name and two facts, or four facts without the name |
-| Weak | 2% | less than that |
+| Weak | 4% | less than that |
 
 Checks that do not depend on these tiers (`data/link_evaluation.txt`): among linked entries that both carry an
-official number, 13.0% disagree (an upper bound on wrong links among numbered ships; in the 1880s mostly
-misread numbers); in 5.6% of ships with two or more build years read, at least one lies more than 2 years
+official number, 13.1% disagree (an upper bound on wrong links among numbered ships; in the 1880s mostly
+misread numbers); in 6.5% of ships with two or more build years read, at least one lies more than 2 years
 from the ship's median (misreadings and wrong links together).
 
 Known weak spots: Lloyd's 1888 and 1889 (about 52% found again in the next book), 1892→1893 Sailing (52%),
@@ -46,6 +46,11 @@ Every volume is a scan on the Internet Archive, most uploaded by the Lloyd's Reg
 Education Centre (`HECROS…`), two from Google's scans (`lloydsregisters28unkngoog`, `…29unkngoog`).
 `data/volumes.tsv` gives each volume's archive id and link. The books are public domain; the scans and the
 OCR text are not in this repository.
+
+Run 18 also uses the vessel catalogue of the Lloyd's Register Foundation Heritage & Education Centre
+(heritage.lrfoundation.org.uk, Vessel IDs), under its educational licence: where two of our ships match one
+Vessel ID on name, build year and place and their tonnages agree, the linker joins them (`match_lrf.py`). The
+catalogue itself is not in this repository.
 
 ## Data (`data/`)
 

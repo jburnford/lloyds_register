@@ -1,6 +1,7 @@
 # Data
 
-Run 17 (2026-12-16). Tab-separated UTF-8; the large files are gzipped. Everything here is machine-read and
+Run 18 (2026-12-18): run 17 plus the order-based gap fill and joins from the Lloyd's Register Foundation
+Heritage Centre catalogue (see `link_ships.py`). Tab-separated UTF-8; the large files are gzipped. Everything here is machine-read and
 provisional: read the review notes in the repository root before relying on a figure.
 
 ## volumes.tsv
@@ -47,7 +48,7 @@ One row per registry id, including ids retired by merging (`merged_into` names t
 
 ## entry_ids.tsv.gz
 
-`entry_id`, `vol`, `registry_id`: the registry id of every entry. In 653 ships, two entries share one registry
+`entry_id`, `vol`, `registry_id`: the registry id of every entry. In 761 ships, two entries share one registry
 key, and the entries of that ship then carry two ids; `ship_entries_linked.tsv.gz` gives the linker's grouping.
 
 ## ship_registry_entries.tsv.gz
@@ -62,7 +63,7 @@ Every link the linker made between two entries.
 | column | meaning |
 |---|---|
 | `score`, `entry_a`, `entry_b` | |
-| `evidence` | the facts that agree: `tons`, `built_year`, `built_where`, `owner`, `home_port`, `master`, `official_no`; or how the link was made: `renamed`, `gap_fill`, `same_volume_repeat` |
+| `evidence` | the facts that agree: `tons`, `built_year`, `built_where`, `owner`, `home_port`, `master`, `official_no`; or how the link was made: `renamed`, `gap_fill`, `order` (the order-based gap fill), `lrf_vessel_tons` (one Heritage Centre Vessel ID, tonnages agreeing), `same_volume_repeat` |
 | `name_match` | `same`, `one_letter_apart`, `renamed`, `official_number` (joined on the number), `name_differs` |
 
 ## Others
