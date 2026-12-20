@@ -161,3 +161,22 @@ it lies between 0.6 and 2 times the register tons.
   them afterwards.
 - About 9,500 one-volume ships are rows where a note replaced the place and nothing else is wrong.
 - Some tables that are not ships remain (an 1848 list of ports, an 1839 table of "Python | Port Royal").
+
+## Evidence tiers on run 23 (2026-12-20)
+
+`link_tiers.py` (new) recomputes the README's tier table from `ship_links.tsv` and `ship_entries_linked.tsv`. The
+definition was fixed by reproducing the run 17 figures (79 / 19 / 2 on 883,400 links): the name counts when
+`name_match` is `same`, `one_letter_apart` or `renamed`, and copies inside one volume are left out.
+
+- Links between volumes, 914,711: strong 731,367 (80.0%), good 157,109 (17.2%), weak 26,235 (2.9%). The README's
+  80 / 17 / 3 stands.
+- Weak links by the rule that made them: order on the page 13,294; official number alone 5,380; scored 5,249;
+  gap fill 1,652; Heritage Centre joins (`lrf_vessel_tons`) 660. A weak tier here means few printed facts agree, not
+  that the link is doubtful: the number-alone and order links rest on evidence the tiers do not count.
+- Ships by their best link. Two or more volumes, 123,257: strong 107,361 (87.1%), good 12,834 (10.4%), weak 3,062
+  (2.5%). Exactly two volumes, 18,796: strong 10,036 (53.4%), good 6,416 (34.1%), weak 2,344 (12.5%). Three or more,
+  104,461: strong 97,325 (93.2%), good 6,418 (6.1%), weak 718 (0.7%).
+- The two-volume ships with only a weak link: order 1,813, scored 420, number alone 98, Heritage Centre joins 13.
+  On 2026-12-11 the two-volume split was 57 / 39 / 4; the weak share has tripled because the order rule (runs
+  since then) joins pairs that were two one-volume ships before. Not checked against pages here.
+

@@ -32,6 +32,10 @@ Evidence on the 914,711 links between volumes:
 | Good | 17% | the name and two facts, or four facts without the name |
 | Weak | 3% | less than that |
 
+By ship, taking each ship's best link (`link_tiers.py`): of the 123,257 ships in two or more volumes, 87.1% have a
+strong link, 10.4% a good one and 2.5% only weak ones. Ships in exactly two volumes (18,796): 53% strong, 34% good,
+13% weak, most of the weak ones joined by their order on the page (1,813 of 2,344).
+
 Checks that do not depend on these tiers (`data/link_evaluation.txt`): among linked entries that both carry an
 official number, 11.7% disagree (an upper bound on wrong links among numbered ships; in the 1880s mostly
 misread numbers); in 6.6% of ships with two or more build years read, at least one lies more than 2 years
