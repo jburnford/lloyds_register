@@ -132,6 +132,26 @@ it lies between 0.6 and 2 times the register tons.
 - Not done: retired ids are not traced to the ships that now hold their entries. After a reparse that drops or adds
   one of several like rows, the ids of those rows can move among them.
 
+## Heritage Centre match on run 23: merge candidates
+
+- `match_lrf.py` on run 23: 49,019 Vessel IDs matched (ids no ship holds no longer count); one-to-one at tier A
+  33,154; split candidates at tier A 2,393.
+- Merge candidates at tier A were 6,793 rows, 2,816 of our ships. In 2,339 of them our entries show one tonnage and
+  one official number: the catalogue holds several records (a record under each name of a renamed ship; records of
+  one ship with the builder or place spelt differently; or other ships of one name, year and port, which the books
+  before the 1880s cannot tell apart, having no builder). 477 show two tonnages or numbers.
+- New status `catalogue_records_of_one_renamed_ship`: the records differ in name only, and our ship carries each
+  name. 670 of our ships (1,346 rows at tier A, 121 at B); merge candidates at tier A fall to 5,457 rows, 2,194 ships.
+- The 102 ships whose two tonnages or numbers alternate between volumes, read from the entries (not the pages): in
+  79 the smaller side has the name and the owner or master of the larger, so one ship with a tonnage read
+  differently in a few volumes. About 10 to 15 look like two ships (City of Manchester 496 and 1,310 tons; Jason,
+  Archangelsk and Union). The links between the sides are ordinary scored links; no rule was changed.
+- The pass that links differently named entries on one official number: 19,233 links, 1,155 of them with tonnages
+  more than 25% apart, accepted on the place built. Owners agree on those about as often as on links with tonnage
+  within 10%, so most are one ship (gross and net tonnage of steamers, misread figures). Perhaps 50 to 100 are
+  wrong: a number slipped a row (Darja, Darpa, Dartford, Darra, 1892-1893) or misread into another ship's number
+  (Godavari and Melville Island). Not changed.
+
 ## Not done
 
 - Build ages printed as "7mo." are not read as a year.

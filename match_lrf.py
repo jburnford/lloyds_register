@@ -27,6 +27,8 @@ A pair is kept only at the best tier either side has. Then:
   same_name_ships  two or more of our ships that share a volume have one Vessel ID: other ships, or one of ours is wrong
   catalogue_records_of_one_ship  one of our ships has two or more Vessel IDs whose records agree with each other (same
                    name, year within 1, places and builders not disagreeing): the catalogue holds several records of one ship
+  catalogue_records_of_one_renamed_ship  (2026-12-20) as the last, but the records carry different names, each of
+                   them a name of our ship (Sultana, later Saltram): the catalogue holds a record under each name
   merge_candidate  one of our ships, in two or more volumes, has two or more Vessel IDs that disagree with each other:
                    two ships we joined, or other ships of one name and year
   ambiguous        one of our ships, in one volume only, has two or more such Vessel IDs: nothing to choose between them
@@ -198,13 +200,14 @@ def builder_words(b):
     """The names in a builder's style (T S Russell & Co, Scott Russell: russell)."""
     return {pk(w) for w in re.findall(r"[A-Za-z]+", b or "") if len(w) > 2 and w.lower() not in
             ("and", "son", "sons", "bros", "brothers", "ltd", "the", "company", "jnr", "snr", "shipbuilding", "iron", "works", "yard")}
-def one_ship(vids):
-    """Do these catalogue records read as one ship (the catalogue often holds two or more records for a ship)?"""
+def one_ship(vids, ours=None):
+    """Do these catalogue records read as one ship (the catalogue often holds two or more records for a ship)?
+    With ours (the names of our ship), two records may carry different names when our ship has both."""
     vs = [lrf[x] for x in vids]
     for a in vs:
         for b in vs:
             if a is b: continue
-            if not (a["names"] & b["names"]): return False
+            if not (a["names"] & b["names"]) and not (ours and a["names"] & ours and b["names"] & ours): return False
             if min(abs(x - y) for x in a["years"] for y in b["years"]) > 1: return False
             if contr(pk(a["place"]), pk(b["place"])) is False: return False
             ta, tb = builder_words(a["builder"]), builder_words(b["builder"])
@@ -213,6 +216,7 @@ def one_ship(vids):
 def status(s, vid):
     if len(of_s[s]) > 1:
         if one_ship(of_s[s]): return "catalogue_records_of_one_ship"
+        if one_ship(of_s[s], names[s]): return "catalogue_records_of_one_renamed_ship"
         return "merge_candidate" if len(vols[s]) > 1 else "ambiguous"
     if len(of_v[vid]) > 1:
         group = of_v[vid]
