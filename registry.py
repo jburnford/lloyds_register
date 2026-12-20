@@ -13,7 +13,10 @@ How a ship in a new run gets its id, in this order:
   2. by its facts: exactly one id agrees on name, build year (a year either way), place built and tons (3% either way)
   3. otherwise a new id is minted
 Two old ids found to be one ship: the one with more entries is kept, the other is marked merged_into.
-An entry is known by volume, hundred-page block, number as printed, name and tons, which does not depend on a run.
+An id that no ship of the current linking holds, and that was not merged, is marked retired_in_run (the run that first
+found it so; 23 for every id left unheld by runs 1-22). It keeps its last facts and is taken up again if a ship is found by them.
+An entry is known by volume, hundred-page block, number as printed, name, tons and master, which does not depend on a run.
+Entries of one volume that agree on all of these (rows with little read) are told apart by their order in the volume.
 Ids are provisional until the links behind them are checked against the pages."""
 import csv, re, collections, difflib, os, sys, glob
 
@@ -152,7 +155,7 @@ class Finder:
 
 
 COLS = ["id", "name", "name_key", "built_year", "place_key", "built_where_as_printed", "tons", "official_no", "official_no_agree", "flag", "first_volume", "last_volume",
-        "volumes", "entries", "facts_complete", "first_owner", "first_home_port", "minted_in_run", "found_by", "merged_into"]
+        "volumes", "entries", "facts_complete", "first_owner", "first_home_port", "minted_in_run", "found_by", "merged_into", "retired_in_run"]
 
 
 def main(test=False):
@@ -161,7 +164,9 @@ def main(test=False):
     reg = {}; ent = {}; run = 1
     if os.path.exists("ship_registry.tsv") and not test:
         for r in csv.DictReader(open("ship_registry.tsv", encoding="utf-8"), delimiter="\t"): reg[r["id"]] = r
-        for r in csv.DictReader(open("ship_registry_entries.tsv", encoding="utf-8"), delimiter="\t"): ent[r["entry_key"]] = r["id"]
+        # every entry on file under its key, in the order of the volume (files of runs 1-22 hold one row for each key)
+        for r in csv.DictReader(open("ship_registry_entries.tsv", encoding="utf-8"), delimiter="\t"): ent.setdefault(r["entry_key"], []).append((r.get("entry_id") or "", r["id"]))
+        for v in ent.values(): v.sort()
         run = 1 + max(int(r["minted_in_run"]) for r in reg.values())
     F = {s: facts(es) for s, es in ships.items()}
     if test: return test_facts(ships, F)
@@ -173,9 +178,9 @@ def main(test=False):
     # an entry whose name or master reading changed (the name cleaning of the 2026-12-09 link review) no longer matches
     # its old key: it is then known by volume, block, printed number and tons, when exactly one old id holds those
     loose_ids = collections.defaultdict(set)
-    for k, i in ent.items():
+    for k, rows in ent.items():
         p = k.split("|")
-        if len(p) == 6 and p[2] not in ("", "0") and p[4]: loose_ids["|".join((p[0], p[1], p[2], p[4]))].add(i)
+        if len(p) == 6 and p[2] not in ("", "0") and p[4]: loose_ids["|".join((p[0], p[1], p[2], p[4]))].update(i for _, i in rows)
     loose = {k: next(iter(v)) for k, v in loose_ids.items() if len(v) == 1}
     # from 2026-12-10 tons in the 1892-1900 books is net (register) tonnage, as in 1830-1890; before, it was the first
     # figure printed, gross. An entry whose key held gross is found again by it.
@@ -184,10 +189,21 @@ def main(test=False):
         rd = csv.DictReader(open(f, encoding="utf-8"), delimiter="\t")
         if "tons_gross" in (rd.fieldnames or []):
             for r in rd: gross[r["entry_id"]] = r["tons_gross"]
+    # entries of this linking under each key, in the order of the volume: the n-th of them is the n-th on file
+    place_in_key = {}
+    by_key = collections.defaultdict(list)
+    for es in ships.values():
+        for e in es: by_key[entry_key(e)].append(e["entry_id"])
+    for v in by_key.values():
+        for n, x in enumerate(sorted(v)): place_in_key[x] = n
     def old_id(e):
         for t in dict.fromkeys([e["tons"], gross.get(e["entry_id"], e["tons"])]):
             x = dict(e, tons=t); k = entry_key(x)
-            if k in ent: return ent[k]
+            if k in ent:
+                rows = ent[k]; n = place_in_key[e["entry_id"]]
+                if len(rows) == 1 or len({i for _, i in rows}) == 1: return rows[0][1]
+                if n < len(rows): return rows[n][1]
+                continue
         for t in dict.fromkeys([e["tons"], gross.get(e["entry_id"], e["tons"])]):
             i = loose.get("|".join((e["vol"], e["chunk"], e["no_as_printed"], t))) if e["no_as_printed"] not in ("", "0") and t else None
             if i: return i
@@ -223,7 +239,7 @@ def main(test=False):
         for old in votes:
             while old in reg and reg[old]["merged_into"]: old = reg[old]["merged_into"]
             if old != keep and old not in in_use and old in reg: reg[old]["merged_into"] = keep; st["merged_into_another"] += 1
-    newent = {}
+    newent = []
     for s in order:
         es = sorted(ships[s], key=lambda e: e["year"]); i = assigned[s]; f = F[s]
         on = collections.Counter(offno[e["entry_id"]] for e in es if e["entry_id"] in offno)
@@ -233,20 +249,23 @@ def main(test=False):
                   "official_no": o[0][0], "official_no_agree": f"{o[1]}/{sum(on.values())}" if on else "", "flag": o[0][1], "first_volume": es[0]["vol"], "last_volume": es[-1]["vol"],
                   "volumes": len({e["vol"] for e in es}), "entries": len(es), "facts_complete": "yes" if all(f) else "no",
                   "first_owner": next((e["owners"] for e in es if e["owners"]), ""), "first_home_port": next((e["port_belonging_to"] for e in es if e["port_belonging_to"]), ""),
-                  "minted_in_run": old.get("minted_in_run", run), "found_by": how[s], "merged_into": ""}
-        for e in es: newent[entry_key(e)] = (i, e)
+                  "minted_in_run": old.get("minted_in_run", run), "found_by": how[s], "merged_into": "", "retired_in_run": ""}
+        for e in es: newent.append((entry_key(e), e["entry_id"], i, e))
+    for i, r in reg.items():
+        if i not in in_use and not r["merged_into"] and not r.get("retired_in_run"): r["retired_in_run"] = run; st["retired"] += 1
     with open("ship_registry.tsv", "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, COLS, delimiter="\t"); w.writeheader()
         for i in sorted(reg): w.writerow({c: reg[i].get(c, "") for c in COLS})
     with open("ship_registry_entries.tsv", "w", newline="", encoding="utf-8") as fh:
-        w = csv.writer(fh, delimiter="\t"); w.writerow(["entry_key", "id", "vol", "year", "ship_name", "master", "tons", "owners", "port_belonging_to"])
-        for k in sorted(newent):
-            i, e = newent[k]; w.writerow([k, i, e["vol"], e["year"], e["ship_name"], e["master"], e["tons"], e["owners"], e["port_belonging_to"]])
-    live = [r for r in reg.values() if not r["merged_into"]]
+        w = csv.writer(fh, delimiter="\t"); w.writerow(["entry_key", "id", "vol", "year", "ship_name", "master", "tons", "owners", "port_belonging_to", "entry_id"])
+        for k, x, i, e in sorted(newent, key=lambda t: t[:2]):
+            w.writerow([k, i, e["vol"], e["year"], e["ship_name"], e["master"], e["tons"], e["owners"], e["port_belonging_to"], x])
+    live = [r for r in reg.values() if not r["merged_into"] and not r.get("retired_in_run")]
+    gone = sum(bool(r.get("retired_in_run")) for r in reg.values())
     print(f"run {run}: {len(ships):,} ships in this linking -> {dict(st)}")
-    print(f"registry: {len(reg):,} ids, {len(live):,} live, {len(reg)-len(live):,} merged into another | new place spellings: {new_places}")
+    print(f"registry: {len(reg):,} ids, {len(live):,} live, {len(reg)-len(live)-gone:,} merged into another, {gone:,} retired (held by no ship) | new place spellings: {new_places}")
     print(f"  live ids with all four facts: {sum(r['facts_complete']=='yes' for r in live):,} | in 3+ volumes: {sum(int(r['volumes'])>=3 for r in live):,} | with an official number: {sum(bool(r['official_no']) for r in live):,}")
-    print(f"  entry keys: {len(newent):,} for {sum(len(v) for v in ships.values()):,} entries (keys shared by two entries: {sum(len(v) for v in ships.values())-len(newent):,})")
+    print(f"  entry keys: {len({t[0] for t in newent}):,} for {len(newent):,} entries")
 
 
 def test_facts(ships, F):

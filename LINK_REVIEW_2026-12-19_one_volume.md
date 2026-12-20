@@ -110,7 +110,27 @@ it lies between 0.6 and 2 times the register tons.
   numbers, 33 because two entries of one volume would share a ship. 241,409 ships, 118,152 in one volume only;
   held-out official numbers that differ 11.71%, entries off on both year and tons 819: both unchanged.
 - Registry: 1,036 ids minted and 117 merged for a change of 107 ships; 299,842 live. Each rerun mints about a
-  thousand ids whatever the size of the change (1,092 in run 21): not traced.
+  thousand ids whatever the size of the change (1,092 in run 21): traced in run 23, below.
+
+## Run 23: registry ids
+
+- Traced on run 22: 1,032 of its 1,036 new ids went to ships whose entries share a registry key (volume, block,
+  printed number, name, tons, master) with an entry of another ship: 879 keys, 2,411 ships, mostly rows with tons or
+  master blank (1899 Steamers 207 keys, 1873 130, 1890 85, 1886 57). The entries file kept one id for each key, so
+  all those ships voted for one id, one kept it and the others were given new ids, on every rerun.
+- Also found: 58,433 of the 299,842 ids counted as live were held by no ship of run 22. An id was only retired when
+  merged into another; an id whose ship was redrawn stayed. The live figures of runs 1-22 therefore overcount.
+- `registry.py` now writes one row for each entry (with its entry id) and tells entries under one key apart by
+  their order in the volume; ids no ship holds get `retired_in_run`. `make_entry_ids.py` (new in the repository)
+  reads the id of each entry from that file.
+- Run 23 (linking unchanged): 1,036 ids minted once more, since the run 22 file could not say which ship had which
+  id; 10 merged; 59,459 retired. 394,395 ids: 241,409 live (123,257 in two or more volumes; 68,596 with an official
+  number), 93,527 merged, 59,459 retired. Every ship has one id and no id is on two ships (run 22: 240,367 ids for
+  241,409 ships in `entry_ids.tsv`).
+- Checked locally: a second run of the step on the same linking finds all 241,409 ships by their entries, mints,
+  merges and retires nothing, and writes the same `entry_ids.tsv`.
+- Not done: retired ids are not traced to the ships that now hold their entries. After a reparse that drops or adds
+  one of several like rows, the ids of those rows can move among them.
 
 ## Not done
 

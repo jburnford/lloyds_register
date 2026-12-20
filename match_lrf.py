@@ -99,7 +99,7 @@ print(f"catalogue: {len(lrf):,} vessels")
 # ---------------------------------------------------------------- our ships
 reg = {}
 for r in csv.DictReader(gzip.open(os.path.join(A.data, "ship_registry.tsv.gz"), "rt", encoding="utf-8"), delimiter="\t"):
-    if not r["merged_into"]: reg[r["id"]] = r
+    if not r["merged_into"] and not r.get("retired_in_run"): reg[r["id"]] = r
 e2r = {}
 for r in csv.DictReader(gzip.open(os.path.join(A.data, "entry_ids.tsv.gz"), "rt", encoding="utf-8"), delimiter="\t"):
     e2r[r["entry_id"]] = r["registry_id"]

@@ -1,5 +1,10 @@
 # Data
 
+Run 23 (2026-12-20): the linking of run 22 unchanged; the registry step corrected. Each ship now has its own id
+(until run 22, ships whose entries shared a registry key shared an id in `entry_ids.tsv.gz`, and about a thousand new
+ids were minted on every rerun), and ids that no ship holds are marked `retired_in_run`. Only `ship_registry`,
+`ship_registry_entries` and `entry_ids` changed.
+
 Run 22 (2026-12-20): run 21 with 173 more pairs of ships joined on one Heritage Centre Vessel ID, tonnages agreeing
 (split candidates of `match_lrf.py` on run 21; 660 joins placed in all, 553 before). Run 21 (2026-12-19): run 20 with tonnages no longer taken for official numbers in the 1872-1885 books
 (`official_no()` in `ships_split.py`; 9,848 readings left out). Run 20 (2026-12-19): run 19 with rows that are not ship entries left out (lists of subscribers, rows the OCR
@@ -41,7 +46,10 @@ Columns vary a little by layout; a column a book does not print is empty or abse
 
 ## ship_registry.tsv.gz
 
-One row per registry id, including ids retired by merging (`merged_into` names the id that replaced them).
+One row per registry id. A live id (both `merged_into` and `retired_in_run` empty) is held by exactly one ship of the
+current linking. Ids of earlier runs stay in the table so that they still resolve: `merged_into` names the id that
+replaced one; `retired_in_run` marks an id that no ship holds any longer and that nothing replaced (its ship was
+redrawn by a later linking, or its rows turned out not to be entries). A retired id keeps the facts it last had.
 
 | column | meaning |
 |---|---|
@@ -52,16 +60,20 @@ One row per registry id, including ids retired by merging (`merged_into` names t
 | `facts_complete` | `yes` when name, build year, place built and tons are all known |
 | `first_owner`, `first_home_port` | from the earliest entry that prints them |
 | `minted_in_run`, `found_by` | when the id was made, and how this run found it again (`entries`, `facts`, `minted`) |
+| `merged_into` | the id that replaced this one |
+| `retired_in_run` | the run that first found the id held by no ship; 23 for every id left unheld by runs 1-22, which did not record it |
 
 ## entry_ids.tsv.gz
 
-`entry_id`, `vol`, `registry_id`: the registry id of every entry. In 509 ships, two entries share one registry
-key, and the entries of that ship then carry two ids; `ship_entries_linked.tsv.gz` gives the linker's grouping.
+`entry_id`, `vol`, `registry_id`: the registry id of every entry. From run 23 the entries of one ship in
+`ship_entries_linked.tsv.gz` all carry one id, and no id is shared by two ships.
 
 ## ship_registry_entries.tsv.gz
 
 The registry's own key for each entry (`vol|chunk|number|name|tons|master`) and its id, with a few printed
-fields. `registry.py` uses it to find ids again after a reparse.
+fields and the `entry_id` of the current parse. `registry.py` uses it to find ids again after a reparse. One row
+per entry: 879 keys are shared by entries of different ships (rows with little read), and those are told apart by
+their order in the volume.
 
 ## ship_links.tsv.gz
 

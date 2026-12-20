@@ -14,7 +14,7 @@ repository's port gazetteer; a copy of that work is kept here (see *Places named
 - Ids stand until the links behind them have been checked against the page images.
 - Figures for every run, what was checked and what was not, are in the review notes.
 
-## In numbers (run 22, 2026-12-20)
+## In numbers (run 23, 2026-12-20)
 
 | | |
 |---|---|
@@ -22,7 +22,7 @@ repository's port gazetteer; a copy of that work is kept here (see *Places named
 | Ship entries | 1,170,291 with a name (1,182,124 rows) |
 | Ships (this linking) | 241,409; 49% in one volume only |
 | Entries linked to another volume | 89.7% |
-| Live registry ids | 299,842 (123,585 in two or more volumes; 84,476 with an official number) |
+| Registry ids | 241,409 live, one for each ship (123,257 in two or more volumes; 68,596 with an official number); 93,527 merged into another id and 59,459 retired, kept so that old ids still resolve |
 
 Evidence on the 914,711 links between volumes:
 
@@ -80,7 +80,7 @@ Run in a working folder that holds the Chandra output, one folder per volume, in
 | 5 | `renamings.py` | `renamings.tsv`, the former and later names ("ex …", "late …", "Now named …"); rerun after any reparse, because entry ids shift |
 | 6 | `link_ships.py --workers N` | `ship_entries_linked.tsv`, `ship_links.tsv` |
 | 7 | `evaluate_links.py ship_entries_linked.tsv "label"` | `link_evaluation.txt` |
-| 8 | `registry.py` | `ship_registry.tsv`, `ship_registry_entries.tsv` |
+| 8 | `registry.py`, then `make_entry_ids.py` | `ship_registry.tsv`, `ship_registry_entries.tsv`; `entry_ids.tsv` |
 | (9) | `match_lrf.py --lrf DIR --out DIR` | matches to the Heritage Centre vessel catalogue (downloaded separately, kept outside the repository); uses `place_districts.tsv` |
 
 `link_ships.py` and `match_lrf.py` compare names through `shipname.py` (rig and material marks the OCR ran into a
