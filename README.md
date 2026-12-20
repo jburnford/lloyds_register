@@ -14,17 +14,17 @@ repository's port gazetteer; a copy of that work is kept here (see *Places named
 - Ids stand until the links behind them have been checked against the page images.
 - Figures for every run, what was checked and what was not, are in the review notes.
 
-## In numbers (run 21, 2026-12-19)
+## In numbers (run 22, 2026-12-20)
 
 | | |
 |---|---|
 | Volumes | 81 (77 Lloyd's Register, 4 Universal Register) |
 | Ship entries | 1,170,291 with a name (1,182,124 rows) |
-| Ships (this linking) | 241,516; 49% in one volume only |
+| Ships (this linking) | 241,409; 49% in one volume only |
 | Entries linked to another volume | 89.7% |
-| Live registry ids | 298,923 (123,640 in two or more volumes; 84,078 with an official number) |
+| Live registry ids | 299,842 (123,585 in two or more volumes; 84,476 with an official number) |
 
-Evidence on the 914,604 links between volumes:
+Evidence on the 914,711 links between volumes:
 
 | Tier | Links | What it needs |
 |---|---|---|
@@ -47,11 +47,11 @@ Education Centre (`HECROS…`), two from Google's scans (`lloydsregisters28unkng
 `data/volumes.tsv` gives each volume's archive id and link. The books are public domain; the scans and the
 OCR text are not in this repository.
 
-Runs 18 and 19 also use the vessel catalogue of the Lloyd's Register Foundation Heritage & Education Centre
+Runs 18, 19 and 22 also use the vessel catalogue of the Lloyd's Register Foundation Heritage & Education Centre
 (heritage.lrfoundation.org.uk, Vessel IDs), under its educational licence: where two of our ships match one
 Vessel ID on name, build year and place and their tonnages agree, the linker joins them (`match_lrf.py`). The
-catalogue itself is not in this repository. In run 19, 48,988 of the catalogue's 55,582 Vessel IDs match one or
-more of our ships. Of the rest, about half are names we hold only for other ships of that name, and some are
+catalogue itself is not in this repository. In run 21, 49,068 of the catalogue's 55,582 Vessel IDs match one or
+more of our ships (48,988 in run 19); run 22 adds the joins that match gives. Of the rest, about half are names we hold only for other ships of that name, and some are
 names misread on one side or the other, records that are not ships (boilers, machinery, unnamed yard numbers) or
 ships built in 1900; about 2,000 are not found in the OCR text within four years of their building.
 

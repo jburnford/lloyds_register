@@ -98,6 +98,20 @@ it lies between 0.6 and 2 times the register tons.
 - Not touched: numbers misread by a digit or cut short ("5875" for 85875) stay as read; `offno_1870s.py`, which
   already refused pairs for 1877-1885, is unchanged.
 
+## Run 22: Heritage Centre match on run 21, and its split candidates
+
+- `match_lrf.py` on run 21: 49,068 of the catalogue's 55,582 Vessel IDs match one or more of our ships (48,988 in
+  run 19); one-to-one at tier A 33,074 (32,797); split candidates at tier A 2,610 (2,797); merge candidates at tier
+  A 6,789 (6,679, not looked at).
+- Split candidates, tiers A and B: 1,422 pairs of our ships under one Vessel ID. In 1,093 the tonnages differ by more
+  than 3% (and more than 2 tons) and in 28 a tonnage is unread: left apart. 124 were in the run 18 file. 173 new
+  pairs were added to it (the 3% rule is this run's; the rule behind the run 18 file was not recorded).
+- Linker with the 1,282 pairs: 660 placed (553 before), 388 already joined, 201 refused on differing official
+  numbers, 33 because two entries of one volume would share a ship. 241,409 ships, 118,152 in one volume only;
+  held-out official numbers that differ 11.71%, entries off on both year and tons 819: both unchanged.
+- Registry: 1,036 ids minted and 117 merged for a change of 107 ships; 299,842 live. Each rerun mints about a
+  thousand ids whatever the size of the change (1,092 in run 21): not traced.
+
 ## Not done
 
 - Build ages printed as "7mo." are not read as a year.

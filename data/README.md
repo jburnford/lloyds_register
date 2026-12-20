@@ -1,6 +1,7 @@
 # Data
 
-Run 21 (2026-12-19): run 20 with tonnages no longer taken for official numbers in the 1872-1885 books
+Run 22 (2026-12-20): run 21 with 173 more pairs of ships joined on one Heritage Centre Vessel ID, tonnages agreeing
+(split candidates of `match_lrf.py` on run 21; 660 joins placed in all, 553 before). Run 21 (2026-12-19): run 20 with tonnages no longer taken for official numbers in the 1872-1885 books
 (`official_no()` in `ships_split.py`; 9,848 readings left out). Run 20 (2026-12-19): run 19 with rows that are not ship entries left out (lists of subscribers, rows the OCR
 repeated), notes no longer taken for names, copies of an entry within one volume joined, and the build and owner
 cells of 1834-1885 put back in their columns (`not_names.py`, `slipped.py`, `link_ships.py`; see
