@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About · Lloyd's Register, 1830–1900</title>
+<script>try{var m=localStorage.getItem('tube-mode');if(m==='dark'||(!m&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<link rel="preload" href="assets/fonts/AtkinsonHyperlegibleNext-Regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="site"><a class="brand" href="./"><i aria-hidden="true"></i><span>Lloyd's Register ships
+<small>Global Ghost Acres</small></span></a>
+<nav aria-label="Site"><a href="./">Map</a><a href="ships.html">Ships</a><a href="places.html">Places</a><a href="about.html" aria-current="page">About</a>
+<button class="mode" id="mode" type="button" aria-pressed="false">Dark mode</button></nav></header>
+<main class="page">
+<h1>About this map</h1>
+<p class="lede">Lloyd's Register printed, each year, a line for every ship it classed: name, rig, master, tonnage, where and when built, owners, home port and voyage. This site follows ships from one volume to the next and maps where they were built.</p>
+<div class="figs" id="figs"></div>
+<h2>What is here</h2>
+<p>Eighty-one volumes of the register at the Internet Archive, 1830 to 1900 (both the Shipowners' and the Underwriters' books for 1830–1833, and separate books for sailing vessels and steamers in the 1890s), were read by machine, line by line, and the entries were linked into ships. A ship is shown here when its entries were found in <b>two or more volumes</b>. Entries found in one volume only are left out: in a sample of 100 of them, only about seven looked like ships printed in one book; most were entries of ships held elsewhere whose cells the machine reading had moved between rows (42) or that our parser mishandled (22), or lines that are not entries at all (15).</p>
+<p>Each ship carries a permanent registry number (<code>LRS…</code>) that stays the same from one run of the linking to the next.</p>
+<h2>How sure the links are</h2>
+<p>Every ship is graded by its best link between two volumes:</p>
+<dl class="details">
+<dt><span class="tier s">strong</span></dt><dd>the same name, the same build year, and the same tonnage, place built or official number; at least three facts in all</dd>
+<dt><span class="tier g">good</span></dt><dd>the name and two facts, or four facts without the name</dd>
+<dt><span class="tier w">weak</span></dt><dd>less than that, often a link by the order of entries on the page</dd>
+</dl>
+<p>Among linked entries that both carry an official number, about 12% disagree: an upper bound on wrong links among the numbered ships. Read a ship's entries before relying on it.</p>
+<h2>Where a ship was built</h2>
+<p>Each entry's build place, as printed (“Sndrld”, “N. Brns”, “Q'bec”), was linked to a port in the Global Ghost Acres port gazetteer or to a Wikidata item, place by place. A ship's entries vote, and the place named most often wins. A tie is not mapped. Places printed only as a region or a country are listed but not put on the map. Coordinates come from the gazetteer and from Wikidata.</p>
+<h2>What it does not correct</h2>
+<p>Nothing. Names, masters and places are shown as the machine read them. Where a reading is wrong, it is wrong here too; the volume's scan at the Internet Archive is linked from every entry.</p>
+<h2>Data and code</h2>
+<p>Code and the derived tables are in <a href="https://github.com/jburnford/lloyds_register">jburnford/lloyds_register</a> (CC0). This site is built by <code>build_site.py</code> from run 25 of the linking. Part of <a href="https://jimclifford.ca/">Global Ghost Acres</a>.</p>
+</main>
+<script src="assets/site.js"></script>
+<script>
+LR.json('data/summary.json').then(S=>{const st=S.status, f=(n,t)=>`<div class="fig"><b>${LR.fmt(n)}</b><span>${t}</span></div>`;
+ document.getElementById('figs').innerHTML=f(S.ships,'ships in two or more volumes')+f(S.entries,'entries')+f(st.mapped,'ships on the map')+f(S.places_mapped,'build places mapped')+f(S.tiers.s,'with a strong link');});
+</script>
+</body>
+</html>

@@ -9,6 +9,10 @@ This repository holds the code, the review notes, and the tables the code produc
 Acres), whose history it keeps; new work happens here. The ports named in the registers are linked to that
 repository's port gazetteer; a copy of that work is kept here (see *Places named in the registers* below).
 
+**Map and ship pages:** [jimclifford.ca/lloyds_register](https://jimclifford.ca/lloyds_register/), every ship in two or more
+volumes and where it was built. Built by `build_site.py` (sources in `site/`, coordinates added for the site in
+`data/places/site_place_coords.tsv`); the built pages are on the `gh-pages` branch.
+
 **Status: provisional.**
 - The text is one machine reading (Chandra 2 OCR) of the page images, not checked by hand.
 - Ids stand until the links behind them have been checked against the page images.

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build places · Lloyd's Register, 1830–1900</title>
+<script>try{var m=localStorage.getItem('tube-mode');if(m==='dark'||(!m&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<link rel="preload" href="assets/fonts/AtkinsonHyperlegibleNext-Regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="site"><a class="brand" href="./"><i aria-hidden="true"></i><span>Lloyd's Register ships
+<small>Global Ghost Acres</small></span></a>
+<nav aria-label="Site"><a href="./">Map</a><a href="ships.html">Ships</a><a href="places.html" aria-current="page">Places</a><a href="about.html">About</a>
+<button class="mode" id="mode" type="button" aria-pressed="false">Dark mode</button></nav></header>
+<main class="page">
+<h1>Build places</h1>
+<p class="lede">Every place the register names as where a ship was built, for the ships in two or more volumes: those on the map, those linked only to a region or a country, and the printed forms not linked yet.</p>
+<div class="figs" id="figs"></div>
+<form class="search-box" onsubmit="return false"><input type="search" id="q" placeholder="Filter by name or printed form" aria-label="Filter places"></form>
+<h2 id="h-map">On the map</h2>
+<table class="t"><thead><tr><th>Place</th><th class="n">Ships</th><th>Printed in these ships’ entries</th><th>Wikidata</th></tr></thead><tbody id="t-map"></tbody></table>
+<p id="m-map"></p>
+<h2 id="h-reg">A region or country, not a place</h2>
+<p class="small">The register prints a region (“N. Brns”, “Wales”, “Prussia”). A point would claim more than it says, so these ships are not on the map.</p>
+<table class="t"><thead><tr><th>Region</th><th class="n">Ships</th><th>Printed in these ships’ entries</th><th>Wikidata</th></tr></thead><tbody id="t-reg"></tbody></table>
+<h2 id="h-un">Not linked yet</h2>
+<p class="small">Printed forms that no place decision covers yet: abbreviations not matched, misreadings, and words that are not places. Ships counts each ship once per form.</p>
+<table class="t"><thead><tr><th>As printed</th><th class="n">Ships</th><th class="n">Entries</th></tr></thead><tbody id="t-un"></tbody></table>
+<p id="m-un"></p>
+</main>
+<script src="assets/site.js"></script>
+<script>
+(async function(){
+  const [P,S]=await Promise.all([LR.places(),LR.json('data/summary.json')]), st=S.status, E=LR.esc, $=id=>document.getElementById(id);
+  const fig=(n,t)=>`<div class="fig"><b>${LR.fmt(n)}</b><span>${t}</span></div>`;
+  $('figs').innerHTML=fig(st.mapped,'ships on the map')+fig(st.region+st.nocoord,'at a region, country or place without coordinates')+fig(st.unlinked,'printed place not linked')+fig(st.split,'two places equally often')+fig(st.none,'no build place read');
+  const pts=P.places.filter(p=>p.kind==='point'), reg=P.places.filter(p=>p.kind!=='point');
+  const forms=p=>p.f.map(([f,n])=>`“${E(f)}”&nbsp;${n}`).join(', ');
+  const wd=p=>p.q?`<a href="https://www.wikidata.org/wiki/${p.q}">${p.q}</a>`:'';
+  let lm=200, lu=300;
+  function draw(){
+    const q=LR.key($('q').value), m=s=>!q||LR.key(s).includes(q);
+    const a=pts.filter(p=>m(p.n+' '+p.f.map(x=>x[0]).join(' '))), b=reg.filter(p=>m(p.n+' '+p.f.map(x=>x[0]).join(' '))), c=P.unlinked.filter(u=>m(u[0]));
+    $('t-map').innerHTML=a.slice(0,lm).map(p=>`<tr><td><a href="./#place=${encodeURIComponent(p.k)}">${E(p.n)}</a></td><td class="n">${LR.fmt(p.s)}</td><td class="small">${forms(p)}</td><td>${wd(p)}</td></tr>`).join('');
+    $('m-map').innerHTML=a.length>lm?`<button class="btn ghost" id="bm">All ${LR.fmt(a.length)}</button>`:'';
+    $('t-reg').innerHTML=b.map(p=>`<tr><td>${E(p.n)}${p.kind==='nocoord'?' <span class="small">(place, no coordinates yet)</span>':''}</td><td class="n">${LR.fmt(p.s)}</td><td class="small">${forms(p)}</td><td>${wd(p)}</td></tr>`).join('');
+    $('t-un').innerHTML=c.slice(0,lu).map(u=>`<tr><td><a href="ships.html?place=${encodeURIComponent(u[0])}">“${E(u[0])}”</a></td><td class="n">${LR.fmt(u[1])}</td><td class="n">${LR.fmt(u[2])}</td></tr>`).join('');
+    $('m-un').innerHTML=c.length>lu?`<button class="btn ghost" id="bu">Next ${LR.fmt(Math.min(1000,c.length-lu))} of ${LR.fmt(c.length-lu)} more</button>`:'';
+    $('h-map').textContent=`On the map (${LR.fmt(a.length)} places)`; $('h-un').textContent=`Not linked yet (${LR.fmt(c.length)} printed forms)`;
+    if($('bm')) $('bm').onclick=()=>{lm=1e9;draw();}; if($('bu')) $('bu').onclick=()=>{lu+=1000;draw();};
+  }
+  $('q').oninput=draw; draw();
+})();
+</script>
+</body>
+</html>
