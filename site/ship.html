@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ship · Lloyd's Register, 1830–1900</title>
+<script>try{var m=localStorage.getItem('tube-mode');if(m==='dark'||(!m&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<link rel="preload" href="assets/fonts/AtkinsonHyperlegibleNext-Regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="site"><a class="brand" href="./"><i aria-hidden="true"></i><span>Lloyd's Register ships
+<small>Global Ghost Acres</small></span></a>
+<nav aria-label="Site"><a href="./">Map</a><a href="ships.html">Ships</a><a href="places.html">Places</a><a href="about.html">About</a>
+<button class="mode" id="mode" type="button" aria-pressed="false">Dark mode</button></nav></header>
+<main class="page" id="main"><p class="small">Loading…</p></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="assets/site.js"></script>
+<script>
+(async function(){
+  const main=document.getElementById('main'), E=LR.esc;
+  const id=(new URLSearchParams(location.search).get('id')||'').trim();
+  if(!/^LRS\d{7}$/.test(id)){main.innerHTML='<h1>No such ship</h1><p>Give a registry number, as <code>ship.html?id=LRS0000001</code>, or <a href="ships.html">search by name</a>.</p>';return;}
+  const [s,V,P]=await Promise.all([LR.ship(id),LR.volumes(),LR.places()]);
+  if(!s){main.innerHTML=`<h1>${E(id)}</h1><p>This registry number is not among the ships found in two or more volumes. <a href="ships.html">Search by name</a>.</p>`;return;}
+  document.title=`${s.name} (${id}) · Lloyd's Register, 1830–1900`;
+  const p=P.places.find(x=>x.k===s.place);
+  const why={mapped:'',region:' (a region or country, not mapped)',nocoord:' (no coordinates yet)',split:' (its entries name two places equally often)',unlinked:' (not yet linked to a place)',none:''}[s.status];
+  const years=s.entries.map(e=>+((V[e[0]]||{}).year)).filter(Boolean);
+  const built=[s.built_year||'year not read', s.place_printed?`“${E(s.place_printed)}”`:'place not read'].join(', ');
+  const linked=p?(p.kind==='point'?`<a href="./#place=${encodeURIComponent(p.k)}">${E(p.n)}</a>`:E(p.n))+(p.q?` · <a href="https://www.wikidata.org/wiki/${p.q}">${p.q}</a>`:''):'';
+  const tiers={strong:'the same name and build year, and the same tonnage, place built or official number, at least three facts in all',good:'the name and two facts, or four facts without the name',weak:'less than that'};
+  let h=`<p class="meta"><a href="ships.html">Ships</a> · ${id}</p><h1>${E(s.name)}</h1>
+  <p class="lede">In ${s.entries.length} entries of ${new Set(s.entries.map(e=>e[0])).size} volumes, ${Math.min(...years)}–${Math.max(...years)}.</p>
+  <dl class="details">
+   <dt>Built</dt><dd>${built}</dd>
+   <dt>Build place</dt><dd>${linked||'—'}${why}</dd>
+   ${s.tons?`<dt>Tons</dt><dd>${s.tons}</dd>`:''}
+   ${s.official_no?`<dt>Official no.</dt><dd>${E(s.official_no)}${s.official_no_agree==='no'?' (the entries disagree)':''}</dd>`:''}
+   ${s.flag?`<dt>Flag</dt><dd>${E(s.flag)}</dd>`:''}
+   <dt>Link evidence</dt><dd>${LR.tier(s.tier)} <span class="small">best link between two volumes: ${tiers[s.tier]}</span></dd>
+   <dt>Registry no.</dt><dd>${id} <span class="small">(permanent identifier of this ship in the <a href="https://github.com/jburnford/lloyds_register">linked register</a>)</span></dd>
+  </dl>`;
+  if(p&&p.kind==='point') h+=`<div class="minimap" id="mm" aria-label="Map of the build place"></div>`;
+  h+=`<h2>In the register</h2><p class="small">Each stop is one entry, as the machine read it: nothing is corrected. A misread name or a slipped row shows here as it was read.</p><ol class="line">`;
+  for(const e of s.entries){
+    const v=V[e[0]]||{}, book=(v.book||(/UR$/.test(e[0])?'Universal':'')).replace(/'s book$/,'s’').replace(/ book$/,'');
+    const f=[['Rig',e[3]],['Master',e[4]],['Tons',e[5]],['Built',[e[6],e[7]].filter(Boolean).join(', ')],['Owners',e[8]],['Port',e[9]],['Voyage',e[10]]].filter(x=>x[1]);
+    h+=`<li><span class="y">${E(v.year||e[0])}<small>${E(book)}</small></span><i aria-hidden="true"></i><div class="e">
+      <span class="nm">${E(e[1])}</span>${e[2]&&e[2]!=='printed'?` <span class="small">(name ${E(e[2].replace(/_/g,' '))})</span>`:''}
+      <dl>${f.map(([k,x])=>`<dt>${k}</dt><dd>${E(x)}</dd>`).join('')}</dl>
+      <span class="small">Entry ${E(e[11])}${v.url?` · <a href="${E(v.url)}">the volume at the Internet Archive</a>`:''}</span></div></li>`;
+  }
+  main.innerHTML=h+'</ol>';
+  if(p&&p.kind==='point'){const m=L.map('mm',{scrollWheelZoom:false}).setView([p.lat,p.lon],6); LR.tiles(m);
+    L.circleMarker([p.lat,p.lon],{radius:8,weight:3,color:LR.css('--ring'),fillColor:LR.css('--accent'),fillOpacity:.6}).addTo(m).bindTooltip(p.n);}
+})().catch(err=>{document.getElementById('main').innerHTML='<h1>Could not load this ship</h1><p class="small">'+LR.esc(err.message)+'</p>';});
+</script>
+</body>
+</html>

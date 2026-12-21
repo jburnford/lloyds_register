@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ships · Lloyd's Register, 1830–1900</title>
+<script>try{var m=localStorage.getItem('tube-mode');if(m==='dark'||(!m&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<link rel="preload" href="assets/fonts/AtkinsonHyperlegibleNext-Regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="site"><a class="brand" href="./"><i aria-hidden="true"></i><span>Lloyd's Register ships
+<small>Global Ghost Acres</small></span></a>
+<nav aria-label="Site"><a href="./">Map</a><a href="ships.html" aria-current="page">Ships</a><a href="places.html">Places</a><a href="about.html">About</a>
+<button class="mode" id="mode" type="button" aria-pressed="false">Dark mode</button></nav></header>
+<main class="page">
+<h1>Ships</h1>
+<p class="lede">Search the ships found in two or more volumes by name, as the register spells it most often. Part of a name will do.</p>
+<form class="search-box" id="f" role="search">
+  <input type="search" id="q" placeholder="Name, e.g. Cutty Sark" aria-label="Ship name" autofocus>
+  <label>built from <input type="number" id="a" min="1700" max="1900" placeholder="1700"></label>
+  <label>to <input type="number" id="b" min="1700" max="1900" placeholder="1900"></label>
+  <input type="search" id="pl" placeholder="Build place" aria-label="Build place" style="min-width:10rem;flex:0 1 12rem">
+  <button class="btn" type="submit">Search</button>
+</form>
+<p class="small" id="count">Loading the list of ships…</p>
+<ul class="results" id="out"></ul>
+<p id="morep" hidden><button class="btn ghost" id="more" type="button">More</button></p>
+</main>
+<script src="assets/site.js"></script>
+<script>
+(async function(){
+  const [rows,P]=await Promise.all([LR.ships(),LR.places()]);
+  const pname=new Map(P.places.map(p=>[p.k,p.n]));
+  const keys=rows.map(r=>LR.key(r[1]));
+  const $=id=>document.getElementById(id); let hits=[], shown=0;
+  function run(){
+    const q=LR.key($('q').value), a=+$('a').value||0, b=+$('b').value||9999, pl=LR.key($('pl').value);
+    const u=new URLSearchParams(); if($('q').value) u.set('q',$('q').value); if($('a').value) u.set('from',$('a').value); if($('b').value) u.set('to',$('b').value); if($('pl').value) u.set('place',$('pl').value);
+    history.replaceState(null,'',u.toString()?'?'+u:location.pathname);
+    hits=[];
+    for(let i=0;i<rows.length;i++){const r=rows[i];
+      if(q&&!keys[i].includes(q)) continue;
+      if((a||b<9999)&&!(r[2]&&r[2]>=a&&r[2]<=b)) continue;
+      if(pl&&!LR.key((pname.get(r[3])||'')+' '+r[9]).includes(pl)) continue;
+      hits.push(r);}
+    if(q) hits.sort((x,y)=>(LR.key(x[1])===q?0:1)-(LR.key(y[1])===q?0:1)||(LR.key(x[1]).startsWith(q)?0:1)-(LR.key(y[1]).startsWith(q)?0:1));
+    $('count').textContent=`${LR.fmt(hits.length)} of ${LR.fmt(rows.length)} ships`;
+    $('out').innerHTML=''; shown=0; page();
+  }
+  function page(){
+    const add=hits.slice(shown,shown+100).map(r=>{const pn=pname.get(r[3]);
+      return `<li><span><a class="nm" href="ship.html?id=${r[0]}">${LR.esc(r[1])}</a> <span class="sm">${r[0]}</span></span>
+      <span>${r[2]||'—'}</span><span class="hide-sm">${pn?LR.esc(pn):(r[9]?`<span class="sm">“${LR.esc(r[9])}”</span>`:'—')}</span>
+      <span class="sm hide-sm">${r[5]}–${r[6]} · ${r[7]} vols ${LR.tier(r[8])}</span></li>`;}).join('');
+    $('out').insertAdjacentHTML('beforeend',add); shown+=100; $('morep').hidden=shown>=hits.length;
+  }
+  $('f').onsubmit=e=>{e.preventDefault();run();}; $('more').onclick=page;
+  const u=new URLSearchParams(location.search); $('q').value=u.get('q')||''; $('a').value=u.get('from')||''; $('b').value=u.get('to')||''; $('pl').value=u.get('place')||'';
+  if(u.toString()) run(); else $('count').textContent=`${LR.fmt(rows.length)} ships. Type a name, a span of build years or a build place.`;
+})();
+</script>
+</body>
+</html>
