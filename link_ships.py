@@ -44,6 +44,11 @@ Changes made in the link review of 2026-12-09 (each can be switched off to measu
             years more than 2, places built, official numbers), and either one fact agrees or the name occurs once on
             each side of the window; and each is the other's only such partner. A missing fact is no evidence either
             way: most entries left over are ones whose build year or place the OCR lost, which the scoring above needs.
+            (2026-12-20) A name that two or more entries carry in both books needs more than that: the books are
+            alphabetical, so a window holds every unplaced Mary or Jean, and one of them near in tonnage is easy to find.
+            For such a name, tonnage that is near but not the same figure, or a build year, place built or port alone,
+            or the name alone, is not enough (rigs, which the linker does not use, agreed in 40% of these links,
+            against 96% of sound ones). --no-orderthin turns this off.
   joins     (2026-12-18) --joins FILE: pairs of entries that an outside source says are one ship, joined after every
             other pass unless the guards refuse them. First use: our ships that match one Lloyd's Register Foundation
             Heritage Centre Vessel ID on name, build year and place, and never share a volume (match_lrf.py, split
@@ -71,7 +76,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--entries", default="."); ap.add_argument("--out", default="ship_entries_linked.tsv"); ap.add_argument("--links", default=None)
 ap.add_argument("--vols", default=""); ap.add_argument("--workers", type=int, default=max(1, min(16, (os.cpu_count() or 2) - 2)))
 ap.add_argument("--joins", help="TSV of entry_a, entry_b, source, ref: pairs another source says are one ship (e.g. one Lloyd's Register Foundation Vessel ID); joined last, unless they conflict")
-for f in ("repeats", "offno", "guard", "gapfill", "renames", "slips", "ordergap"): ap.add_argument(f"--no-{f}", action="store_true")
+for f in ("repeats", "offno", "guard", "gapfill", "renames", "slips", "ordergap", "orderthin"): ap.add_argument(f"--no-{f}", action="store_true")
 ap.add_argument("--holdout", action="store_true", help="hide half the official numbers (those evaluate_links.py checks against)")
 A = ap.parse_args() if __name__ == "__main__" else ap.parse_args([])
 VOLS = tuple(v for v in ALL_VOLS if not A.vols or v in A.vols.split(","))
@@ -348,6 +353,7 @@ def order_gap(rep, links, st):
             anchors = lis(anchors)
             st["order_anchors"] += len(anchors)
             in_a = {find(i) for i in A_}; in_b = set(root_b)
+            vol_a = collections.Counter(E[i]["_n"] for i in A_); vol_b = collections.Counter(E[j]["_n"] for j in B_)
             # windows between anchors: entries whose ship is not in the other book
             bounds = [(-1, -1)] + anchors + [(len(A_), len(B_))]
             cand = []
@@ -366,8 +372,12 @@ def order_gap(rep, links, st):
                         if agree or unique: fits.append((i, j, nm, agree))
                 ci = collections.Counter(f[0] for f in fits); cj = collections.Counter(f[1] for f in fits)
                 for i, j, nm, agree in fits:
-                    if ci[i] == 1 and cj[j] == 1: cand.append((i, j, nm, agree))
-                    else: st["order_ambiguous"] += 1
+                    if ci[i] != 1 or cj[j] != 1: st["order_ambiguous"] += 1; continue
+                    if not A.no_orderthin and nm == "same" and min(vol_a[E[i]["_n"]], vol_b[E[j]["_n"]]) >= 2 and (
+                            not agree or agree in (["built_year"], ["built_where"], ["home_port"])
+                            or (agree == ["tons"] and len(set(tpair(E[i], E[j]))) > 1)):
+                        st["order_thin_common_name"] += 1; continue
+                    cand.append((i, j, nm, agree))
             for i, j, nm, agree in cand:
                 a, b = find(i), find(j)
                 if a == b: continue

@@ -14,17 +14,17 @@ repository's port gazetteer; a copy of that work is kept here (see *Places named
 - Ids stand until the links behind them have been checked against the page images.
 - Figures for every run, what was checked and what was not, are in the review notes.
 
-## In numbers (run 23, 2026-12-20)
+## In numbers (run 24, 2026-12-20)
 
 | | |
 |---|---|
 | Volumes | 81 (77 Lloyd's Register, 4 Universal Register) |
 | Ship entries | 1,170,291 with a name (1,182,124 rows) |
-| Ships (this linking) | 241,409; 49% in one volume only |
-| Entries linked to another volume | 89.7% |
-| Registry ids | 241,409 live, one for each ship (123,257 in two or more volumes; 68,596 with an official number); 93,527 merged into another id and 59,459 retired, kept so that old ids still resolve |
+| Ships (this linking) | 242,634; 49% in one volume only |
+| Entries linked to another volume | 89.6% |
+| Registry ids | 242,634 live, one for each ship (123,489 in two or more volumes; 68,636 with an official number); 93,537 merged into another id and 59,458 retired, kept so that old ids still resolve |
 
-Evidence on the 914,711 links between volumes:
+Evidence on the 913,486 links between volumes:
 
 | Tier | Links | What it needs |
 |---|---|---|
@@ -32,9 +32,9 @@ Evidence on the 914,711 links between volumes:
 | Good | 17% | the name and two facts, or four facts without the name |
 | Weak | 3% | less than that |
 
-By ship, taking each ship's best link (`link_tiers.py`): of the 123,257 ships in two or more volumes, 87.1% have a
-strong link, 10.4% a good one and 2.5% only weak ones. Ships in exactly two volumes (18,796): 53% strong, 34% good,
-13% weak, most of the weak ones joined by their order on the page (1,813 of 2,344).
+By ship, taking each ship's best link (`link_tiers.py`): of the 123,489 ships in two or more volumes, 87.0% have a
+strong link, 10.7% a good one and 2.4% only weak ones. Ships in exactly two volumes (18,912): 53% strong, 35% good,
+12% weak, most of the weak ones joined by their order on the page (1,706 of 2,251).
 
 Checks that do not depend on these tiers (`data/link_evaluation.txt`): among linked entries that both carry an
 official number, 11.7% disagree (an upper bound on wrong links among numbered ships; in the 1880s mostly

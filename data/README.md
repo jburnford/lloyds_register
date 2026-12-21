@@ -1,5 +1,14 @@
 # Data
 
+Run 24 (2026-12-20): run 23 with one rule added to the order pass of the linker. Where two or more entries carry a
+name in both of two neighbouring books, a same-name pair is no longer joined when all that agrees is a tonnage near
+but not the same figure, or a build year, place built or port alone, or the name alone. The rig column, which the
+linker does not use, agreed in 40% of such joins to 1875 against 96% of sound ones: most merged two ships of one
+name. 1,308 order joins of run 23 are gone and 80 new ones made; 242,634 ships (241,409 in run 23), 123,489 of them
+in two or more volumes; 1,234 registry ids minted for the ships split off. The 400 joins refused in the books from
+1876 could not be checked by rig. Common names joined on an equal tonnage are still joined. See
+`LINK_REVIEW_2026-12-19_one_volume.md`.
+
 Run 23 (2026-12-20): the linking of run 22 unchanged; the registry step corrected. Each ship now has its own id
 (until run 22, ships whose entries shared a registry key shared an id in `entry_ids.tsv.gz`, and about a thousand new
 ids were minted on every rerun), and ids that no ship holds are marked `retired_in_run`. Only `ship_registry`,

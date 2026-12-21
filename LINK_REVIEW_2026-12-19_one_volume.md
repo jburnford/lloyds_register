@@ -180,3 +180,96 @@ definition was fixed by reproducing the run 17 figures (79 / 19 / 2 on 883,400 l
   On 2026-12-11 the two-volume split was 57 / 39 / 4; the weak share has tripled because the order rule (runs
   since then) joins pairs that were two one-volume ships before. Not checked against pages here.
 
+
+## Order joins among two-volume ships (2026-12-20)
+
+The 1,813 two-volume ships whose only link is weak and made by the order rule, read from the entries (no pages).
+
+- What agrees: same name and tons only 850; same name, nothing else (the name occurs once on each side of the
+  window) 177; same name and master 138, home port 88, build year 70, number 21; names alike with one to three facts
+  the rest. In 126 no field at all is read on both sides and in 636 only one: these are mostly entries whose columns the
+  OCR lost or shifted, which is what the rule was made for.
+- Where: 1834-1836 (296, the supplements with name, tons and port only), 1886-1890 (306) and the 1892-1900 books.
+- Random sample of 60: 56 read as one ship (the same rare name and tonnage, or a row whose other columns slipped);
+  4 doubtful, none provably wrong: Bellona 1850/1851 (302 and 293 tons, other rig and master), Success 1836/1837 (96
+  tons, other master and port), Sarah 1837/1838 (152 tons, nothing else), Astræa 1859/1860 (85 and 111 tons).
+  That is about 7%, roughly 50 to 250 of the 1,813.
+- Before 1876, where columns can be compared (926 ships): master, owner and port read on both sides and not
+  agreeing: none of them in 466, one in 302, two in 123, three in 35. Of the first 40 with two or three, 9 are doubtful
+  (Ada, Albion, Brothers, Ceres, Ceylon, Commerce, Dove, Elizabeth, Asia): a common name, the tonnage alone agreeing,
+  and another master and port. The rest carry a rare name or show a slipped row (Dromo, Correo de Teneriffe,
+  Coriolanus, Celaeno).
+- The doubtful joins share one pattern: a name that many ships carry, joined on tonnage alone while master and port
+  are read on both sides and differ. Nothing changed in the linker.
+
+## Order joins: a rule tested against the rig column (2026-12-20)
+
+The rig column is not used by the linker, so it is an outside check: in same-name links scored on tons, build year
+and place, the rigs agree in 96% where both are read; between two arbitrary entries to 1875 they agree in 20%. The
+share of rigs agreeing in a group of order links therefore estimates how many are one ship. Only the books to 1875 can
+be judged this way (5,937 same-name order links); in the later books too few of these rows have a rig read.
+
+| Order links, same name, to 1875 | Links | Rig same | Est. wrong | Est. right |
+|---|---|---|---|---|
+| A. first idea: tons only, name 5+ in the volume, master and port both differ | 174 | 40% of 72 | 128 | 46 |
+| B. tons within 10% but not equal, name 2+ in the volume | 743 | 40% of 132 | 549 | 194 |
+| B'. tons within 10% but not equal, name once | 267 | 75% of 24 | 74 | 193 |
+| C. name alone, or build year, place built or port alone; name 2+ | 174 | 43% of 74 | 122 | 52 |
+| D. tons equal, name 5+ | 552 | 54% of 169 | 304 | 248 |
+| E. tons equal, name 2-4 | 398 | 79% of 97 | 88 | 310 |
+| F. tons equal, name once | 593 | 95% of 125 | 6 | 587 |
+| G. master alone | 866 | 98% of 487 | 0 | 866 |
+| H. two or more facts | 2,246 | 96% of 1,523 | 2 | 2,244 |
+
+- The first idea (A) is the wrong cut. Whether master and port differ hardly matters (40% against 59% for the other
+  common-name links on equal tons); what matters is how many ships carry the name and whether the tonnage is the
+  same figure or only near. The books are alphabetical, so the window between two anchors holds every unplaced Mary or
+  Jean, and one of them within 10% is easy to find.
+- About 1,100 of the 5,937 links look wrong, far more than the reading of two-volume ships suggested: most of them
+  join longer chains (two ships of one name merged), not two-volume ships.
+- B and C together would refuse 917 links, about 660 wrong and 250 right. Adding D: 1,469 refused, about 950 wrong
+  and 520 right. A master agreeing, or two facts, is sound.
+- Samples read agree: near-tonnage joins of Jean (75/73, Banff and Greenock), Mars, Victory, Isabella (built 1846
+  and 1848) are other ships; equal-tonnage joins are mixed (Grace 157, Iris 288, Celia 208 one ship; Nancy 48, Anne 91,
+  Maria 50 doubtful).
+- Limits: the estimate rests on the quarter of these links with both rigs read, and the 1834-1836 supplements print
+  no rig. Nothing changed in the linker.
+
+## Order joins: the rule tried in the linker (2026-12-20, test run, not a numbered run)
+
+`link_ships.py`, order pass: for a name that two or more entries carry in both books, a same-name pair is refused when
+all that agrees is a tonnage near but not the same figure, or a build year, place built or port alone, or nothing but
+the name (`order_thin_common_name`; `--no-orderthin` turns it off). The pair still counts as a rival when the pass
+asks whether each entry has only one partner. Test on spark, `order_test/`, same entries and joins as run 23.
+
+| | Run 23 | Test |
+|---|---|---|
+| Entries placed by the order pass | 18,141 | 16,913 |
+| Ships | 241,409 | 242,634 |
+| Ships in two or more volumes | 123,257 | 123,489 |
+| In one volume only | 118,152 | 119,145 |
+| Entries linked to another volume | 89.7% | 89.6% |
+| Ships with a build year more than 2 from the median | 7,121 (6.65%) | 7,082 (6.62%) |
+| Ships with a tonnage more than 25% from the median | 13,759 (11.69%) | 13,736 (11.64%) |
+| Same-name order links to 1875: rig the same | 89% of 2,678 | 93% of 2,486 |
+
+- 1,308 order links of run 23 are gone (908 to 1875, 400 from 1876) and 80 are new: entries freed by a refused pair
+  that then fit another. In 53 of the 1,308 the two entries are one ship anyway, by another route.
+- The links refused to 1875 have the same rig in 40% of 207, the new ones in 93% of 15: the rule removes what the
+  estimate said it would. The 400 refused from 1876 (name alone 168, port alone 91, tons 85, build year 49) cannot be
+  checked by rig and were not read.
+- The order links left stand at 93% against 96% for sound links: the common names joined on an equal tonnage
+  (groups D and E above) are still in.
+- The official-number section of the test's evaluation is not comparable with run 23's (39,109 links against 97,237):
+  `evaluate_links.py` reads the entries files from its own folder, and the test folder had none.
+
+## Run 24 (2026-12-20)
+
+Run 23 with the rule above (spark `linkrun24`, `run24.sh`, `out24/`). The linking is the test's: 242,634 ships,
+119,145 in one volume only, 89.6% of entries linked; order pass 16,913 entries (1,633 pairs refused as
+`order_thin_common_name`). Evaluation against run 23: linked entries that both carry an official number and disagree
+11.70% (11.71%); ships with a build year more than 2 from the median 7,082, 6.62% (7,121, 6.65%); a tonnage more than
+25% from the median 13,736, 11.64% (13,759, 11.69%). Registry: 241,399 ships found by their entries, 1,234 ids
+minted, 1 found by facts, 10 merged; 395,629 ids, 242,634 live, 93,537 merged, 59,458 retired. Tiers
+(`link_tiers.py`): 913,486 links, strong 80.1%, good 17.2%, weak 2.7%; ships in two or more volumes 87.0 / 10.7 / 2.4;
+exactly two volumes 53.2 / 34.9 / 11.9. The Heritage Centre match was not rerun on run 24.
