@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where the ships were built · Lloyd's Register, 1830–1900</title>
+<meta name="description" content="Every ship found in two or more volumes of Lloyd's Register, 1830–1900, mapped by where it was built.">
+<script>try{var m=localStorage.getItem('tube-mode');if(m==='dark'||(!m&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<link rel="preload" href="assets/fonts/AtkinsonHyperlegibleNext-Regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="site"><a class="brand" href="./"><i aria-hidden="true"></i><span>Lloyd's Register ships
+<small>Global Ghost Acres</small></span></a>
+<nav aria-label="Site"><a href="./" aria-current="page">Map</a><a href="ships.html">Ships</a><a href="places.html">Places</a><a href="about.html">About</a>
+<button class="mode" id="mode" type="button" aria-pressed="false">Dark mode</button></nav></header>
+<main class="page wide">
+<h1>Where the ships were built</h1>
+<p class="lede" id="lede">Every ship found in two or more volumes of Lloyd's Register, 1830–1900, placed where the register says it was built.</p>
+<div class="controls">
+  <span class="label">Built</span>
+  <label>from <input type="range" id="y0" min="1700" max="1900" step="10" value="1700" aria-label="Built from"></label>
+  <label>to <input type="range" id="y1" min="1700" max="1900" step="10" value="1900" aria-label="Built to"></label>
+  <output id="yr">all years</output>
+  <span class="small" id="shown"></span>
+</div>
+<div class="atlas">
+  <div id="map" role="region" aria-label="Map of build places"></div>
+  <aside class="panel" id="panel" aria-live="polite"><p class="small">Loading…</p></aside>
+</div>
+<p class="small" id="note"></p>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="assets/site.js"></script>
+<script>
+(async function(){
+  const map=L.map('map',{worldCopyJump:true,zoomSnap:.5}).setView([45,-15],3);
+  LR.tiles(map);
+  const [P,S]=await Promise.all([LR.places(),LR.json('data/summary.json')]);
+  const st=S.status, pts=P.places.filter(p=>p.kind==='point');
+  document.getElementById('lede').innerHTML=`Every ship found in two or more volumes of Lloyd's Register, 1830–1900: <b>${LR.fmt(S.ships)}</b> ships, placed where the register says they were built. <b>${LR.fmt(st.mapped)}</b> (${Math.round(100*st.mapped/S.ships)}%) are on the map at ${LR.fmt(pts.length)} places; the rest are listed under <a href="places.html">Places</a>.`;
+  document.getElementById('note').innerHTML=`Not on the map: ${LR.fmt(st.region)} ships built in a region or country only (“N. Brunswick”, “Wales”), ${LR.fmt(st.unlinked)} whose printed place is not yet linked, ${LR.fmt(st.split)} whose entries name two places equally often, ${LR.fmt(st.nocoord)} at places without coordinates, and ${LR.fmt(st.none)} with no build place read. Circles are sized by the number of ships; places with none in the years chosen are faded, not hidden. Map tiles © OpenStreetMap contributors.`;
+  const y0=document.getElementById('y0'), y1=document.getElementById('y1');
+  const full=()=>+y0.value===1700&&+y1.value===1900;
+  function count(p){ if(full()) return p.s; let n=0; for(const [d,c] of p.d) if(d>=+y0.value&&d<=+y1.value) n+=c; return n; }
+  const ring=()=>LR.css('--ring'), fill=()=>LR.css('--accent');
+  const marks=pts.map(p=>{const m=L.circleMarker([p.lat,p.lon],{weight:2,fillOpacity:.55}).addTo(map);
+    m.bindTooltip(()=>`${LR.esc(p.n)}: ${LR.fmt(count(p))} ships`); m.on('click',()=>show(p)); m.p=p; return m;});
+  function draw(){
+    let a=+y0.value,b=+y1.value; if(a>b){[a,b]=[b,a];}
+    document.getElementById('yr').textContent=full()?'all years':`${a}–${b+9}`;
+    let tot=0;
+    for(const m of marks){const n=count(m.p); tot+=n;
+      m.setRadius(n?3+.38*Math.sqrt(n):3);
+      m.setStyle(n?{color:ring(),fillColor:fill(),opacity:1,fillOpacity:.55}:{color:LR.css('--faint'),fillColor:LR.css('--faint'),opacity:.25,fillOpacity:.08});
+      if(n) m.bringToFront();}
+    document.getElementById('shown').textContent=`${LR.fmt(tot)} ships on the map`+(full()?'':' with a build year in these decades');
+    if(cur) show(cur,true);
+  }
+  y0.oninput=y1.oninput=draw;
+  new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+  const panel=document.getElementById('panel'); let cur=null, more=0;
+  function intro(){
+    cur=null; history.replaceState(null,'',location.pathname);
+    const top=pts.slice(0,25).map(p=>`<li><a href="#" data-k="${LR.esc(p.k)}">${LR.esc(p.n)}</a> <span class="small">${LR.fmt(p.s)}</span></li>`).join('');
+    panel.innerHTML=`<p class="label">Build places</p><p class="small">Click a circle to list the ships built there. The places with most ships:</p><ul class="plain">${top}</ul>`;
+    panel.querySelectorAll('a[data-k]').forEach(a=>a.onclick=e=>{e.preventDefault();const p=pts.find(x=>x.k===a.dataset.k);show(p);map.setView([p.lat,p.lon],7);});
+  }
+  async function show(p,keep){
+    cur=p; if(!keep){more=0; history.replaceState(null,'','#place='+encodeURIComponent(p.k));}
+    const rows=await LR.ships();
+    let a=+y0.value,b=+y1.value; if(a>b){[a,b]=[b,a];}
+    const list=rows.filter(r=>r[3]===p.k&&(full()||(r[2]&&r[2]>=a&&r[2]<=b+9))).sort((x,y)=>(x[2]||9999)-(y[2]||9999)||x[1].localeCompare(y[1]));
+    const max=Math.max(1,...p.d.map(x=>x[1])), dmin=p.d.length?p.d[0][0]:0, dmax=p.d.length?p.d[p.d.length-1][0]:0, byd=new Map(p.d);
+    let bars=''; for(let d=dmin; d<=dmax; d+=10){const c=byd.get(d)||0; bars+=`<i class="${full()||(d>=a&&d<=b)?'':'off'}" style="height:${Math.round(100*c/max)}%" title="${d}s: ${c}"></i>`;}
+    const forms=p.f.map(([f,n])=>`<span>“${LR.esc(f)}” ${LR.fmt(n)}</span>`).join(', ');
+    const lim=200*(more+1);
+    const items=list.slice(0,lim).map(r=>`<li><span class="yr">${r[2]||'—'}</span><span><a href="ship.html?id=${r[0]}">${LR.esc(r[1])}</a>${r[4]?` <span class="sm">${r[4]} tons</span>`:''}</span><span class="sm">${r[5]}–${r[6]} · ${r[7]} vols</span></li>`).join('');
+    panel.innerHTML=`<p><a href="#" id="back">← All places</a></p><h2>${LR.esc(p.n)}</h2>
+      <p class="small">${LR.fmt(p.s)} ships${full()?'':`, ${LR.fmt(list.length)} built ${a}–${b+9}`}${p.q?` · <a href="https://www.wikidata.org/wiki/${p.q}">${p.q}</a>`:''}</p>
+      ${p.d.length?`<div class="bars" aria-label="Ships by decade built">${bars}</div><p class="small"><span>${dmin}s</span><span>${dmax}s</span></p>`:''}
+      <p class="forms">Printed in these ships’ entries: ${forms}</p>
+      <p class="label">Ships, by year built</p><ul class="shiplist">${items}</ul>
+      ${list.length>lim?`<p><button class="btn ghost" id="more">${LR.fmt(list.length-lim)} more</button></p>`:''}`;
+    panel.querySelector('#back').onclick=e=>{e.preventDefault();intro();};
+    const mb=panel.querySelector('#more'); if(mb) mb.onclick=()=>{more++;show(p,true);};
+    if(!keep) panel.scrollTop=0;
+  }
+  draw();
+  const h=decodeURIComponent((location.hash.match(/place=([^&]+)/)||[])[1]||'');
+  const hp=pts.find(p=>p.k===h);
+  if(hp){show(hp); map.setView([hp.lat,hp.lon],7);} else intro();
+  addEventListener('hashchange',()=>{const k=decodeURIComponent((location.hash.match(/place=([^&]+)/)||[])[1]||''); const q=pts.find(p=>p.k===k); if(q&&q!==cur){show(q); map.setView([q.lat,q.lon],7);}});
+  LR.ships();
+})();
+</script>
+</body>
+</html>
