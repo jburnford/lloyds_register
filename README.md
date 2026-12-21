@@ -54,8 +54,8 @@ OCR text are not in this repository.
 Runs 18, 19 and 22 also use the vessel catalogue of the Lloyd's Register Foundation Heritage & Education Centre
 (heritage.lrfoundation.org.uk, Vessel IDs), under its educational licence: where two of our ships match one
 Vessel ID on name, build year and place and their tonnages agree, the linker joins them (`match_lrf.py`). The
-catalogue itself is not in this repository. In run 24, 49,026 of the catalogue's 55,582 Vessel IDs match one or
-more of our ships, counting only ids a ship holds (49,019 in run 23; 49,068 in run 21, which also counted ids no ship held); run 22 added the joins the run 21 match gave. Of the rest, about half are names we hold only for other ships of that name, and some are
+catalogue itself is not in this repository. In run 25, 49,134 of the catalogue's 55,582 Vessel IDs match one or
+more of our ships, counting only ids a ship holds (49,026 in run 24; 49,019 in run 23; 49,068 in run 21, which also counted ids no ship held); run 22 added the joins the run 21 match gave. Of the rest, about half are names we hold only for other ships of that name, and some are
 names misread on one side or the other, records that are not ships (boilers, machinery, unnamed yard numbers) or
 ships built in 1900; about 2,000 are not found in the OCR text within four years of their building.
 
