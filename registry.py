@@ -196,6 +196,20 @@ def main(test=False):
         for e in es: by_key[entry_key(e)].append(e["entry_id"])
     for v in by_key.values():
         for n, x in enumerate(sorted(v)): place_in_key[x] = n
+    # run 25 (2026-12-21): the names and masters of the 1886-1900 books were read anew, so most of their keys changed.
+    # An entry is then known by its entry id, where the row on file under that id stands in the same block of the same
+    # volume with the same printed number or the same tonnage. entry_id_remap.tsv (old id, new id) gives the ids of a
+    # volume whose rows were renumbered (1888 and 1889 in run 25).
+    remap = {}
+    if os.path.exists("entry_id_remap.tsv"):
+        for r in csv.reader(open("entry_id_remap.tsv", encoding="utf-8"), delimiter="\t"): remap[r[0]] = r[1]
+    by_eid = {}
+    for k, rows in ent.items():
+        p = k.split("|")
+        if len(p) != 6: continue
+        for x, i in rows:
+            if not x: continue
+            by_eid[remap.get(x, x)] = (p[1], p[2], p[4], i)
     def old_id(e):
         for t in dict.fromkeys([e["tons"], gross.get(e["entry_id"], e["tons"])]):
             x = dict(e, tons=t); k = entry_key(x)
@@ -207,6 +221,8 @@ def main(test=False):
         for t in dict.fromkeys([e["tons"], gross.get(e["entry_id"], e["tons"])]):
             i = loose.get("|".join((e["vol"], e["chunk"], e["no_as_printed"], t))) if e["no_as_printed"] not in ("", "0") and t else None
             if i: return i
+        x = by_eid.get(e["entry_id"])
+        if x and x[0] == e["chunk"] and ((x[1] == e["no_as_printed"] and x[1] not in ("", "0")) or (x[2] and x[2] in (e["tons"], gross.get(e["entry_id"], "")))): return x[3]
         return None
     for s in order:
         votes = collections.Counter(i for i in (old_id(e) for e in ships[s]) if i)

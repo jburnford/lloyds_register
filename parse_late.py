@@ -6,7 +6,10 @@ Three arrangements:
   "a"  1895 steamers, 1896-1900 sailing vessels: year | builder | where | owners | dimensions | port, flag
   "b"  1889: ids in one cell; name, rig and material on one line; where, builder | year | owners | port
   "c"  1890: name, master and rig on one line | flag | tons | dimensions | where | year | builder | ... | owners | port
-Writes ships_late_<year><book>.tsv and, for the linker, entries_<year><book>.tsv."""
+Writes ships_late_<year><book>.tsv and, for the linker, entries_<year><book>.tsv.
+The name cell (2026-12-21): see cut_name and _c_split below. ships_late keeps the cell as read (name_cell) and what
+was made of it (name_mark: b or i, the type of the first line; master, a master and his dates with no name; blank or
+leaders, no name read; notes, a note from the first letter; under_dash, the name read under a stray dash)."""
 import glob, re, csv, sys, collections
 sys.path.insert(0, "/home/jic823/lloyds_1890_chandra")
 from parse_chandra import tables
@@ -27,6 +30,95 @@ RIG_C = re.compile(r"\s([WISC](?:\d ?m ?)?(?:Bkn|Bk|Bg|Bn|Sr|Sp|Sw|Kt|K|S|Lr|Cr)
 DIM = re.compile(r"^\d{2,3}['.·,\-]\s?\d{1,2}\b")
 FLAGS = "British|Norwegian|Swedish|Danish|German|Dutch|French|Italian|Russian|Spanish|Portuguese|Portug'se|Greek|Austrian|Austro-Hung\\.?|Belgian|United States|American|Chilian|Chilean|Brazilian|Argentine|Peruvian|Hawaiian|Turkish|Uruguayan|Japanese|Haytian|Nicaraguan|Mexican|Finnish"
 YEAR = re.compile(r"1[5-9]\d\d")
+# ---- the name cell (2026-12-21). On many rows Chandra reads the whole of the name column on one line, so the "name" was
+# "Moss Rose (ABANDONED) Crosbie -87 W Bk" or "Coriolanus J. Gitting 91-91 ssLon. No. 3-3,89 1BH Cem 2Dks". The name ends
+# where the first of these begins: the master's dates ("91-91", "-87", "[82-81]", "Baynes 86"), a survey, deck or repair
+# note ("ssLon. No. 3", "F&YM6,90", "HT Liv. 89", "cf", "Salted", "2Dks", "1BHCem", "Well deck", "Elec. light"), a
+# bracket ("(ex Winona)", "(WRECKED 2,92)"), or the material and rig ("WoodBk", "Steel Sc 3 Mst Sr"). Dates follow a
+# master, never a ship's name: the initials and surname before them ("J. Gitting"), or failing initials the last word
+# ("Auriga Thomas -90"), are the master; where nothing else stands before the dates ("D. Garziano -95") the row has no
+# name of its own: the ditto dash was lost, and the name is the one above. Nothing read is thrown away: the cell as read
+# is kept in ships_late_<key>.tsv (name_cell), where renamings.py finds the "(ex ...)" names.
+_RW = r"(?:\d ?Mst|Twin|Tw|Sc|Pad|Bkn|Bk|Bg|Bn|Sr|Sp|Sw|Ktch|Kt|K|Lr|Yl|Dandy|Dy|Lug|Cr|Sk|Stm|Flat|S)"
+RIG_IN = re.compile(r"(?:(?<=\s)|^)" + r"(?:Wood|Iron|Steel|Comp)\s?(?:& ?(?:Wood|Iron|Steel)\s?)?(?:" + _RW + r"\s?)+(?=\s|$|\d)"
+                    r"|(?:(?<=\s)|^)(?:S[oce]w ?S ?tm|S[OC]WSTM|Pad ?[Ss]tm)\b")
+DATE_IN = re.compile(r"[\[(]?(?:(?<![\d,.\-])\d\d\s?-\s?\d\d\b|(?<![\d,.\w])[-~]\s?\d\d\b|(?<=[a-zé])-\d\d\b|(?<=[a-zé])\s?\d\d(?=\s|$|[\])])|(?<=\.)(?<!No\.)\s\d\d(?=\s|$))")
+NOTE_IN = re.compile(r"\bss ?(?=[A-Z])|(?:\b[FRZ] ?& ?)?\bYM ?\d|\b[FR] ?& ?[CY]\b|\b[Hh][Tt] ?(?=[A-Z][a-z])|\bcf\b|\bSalted\b|\b\d ?Dks?\b|\bDks? ?\("
+                     r"|\b\d ?B ?H\w* ?Cem|\bpt ?[A-Z]{2}\b|\bWell deck|\bElec\.|\bWeb frames|\bSpar ?dk|\bAwn\w* ?dk|\(|\bC\d{1,2},\d\d")
+INITM = re.compile(r"(?:^|\s)((?:[A-Z][a-z]{0,2}\.\s?){1,4}(?:(?:de|du|van|von|der|den|le|la|Mc|Mac|St\.)\s?)*[A-ZÅÄÖØÜÉ][^\s]*)$")
+PARTICLE = re.compile(r"(?:De|Du|Di|Da|Del|Van|Von|Den|Ter|Le|La|Mc|Mac|St\.?)$")
+MASTER_LINE = re.compile(r"(?:[A-Z][a-z]{0,2}\.\s?)+[A-ZÅÄÖØÜÉ]|.*(?:\d\d-\d\d|\s-\d\d\b)")
+C_RIG_IN = re.compile(r"\s((?:W|I|C|S|Stl|Irn|Cmp)\s?(?:(?:Sc|Pad|Tw|\d ?m)\s?)*(?:Bkn|Bk|Bg|Bn|Sr|Sp|Sw|Kt|K|S|Lr|Cr|Str)(?:Yt)?)\s+(?:(" + FLAGS + r"|[A-Z][a-z]+(?:'n|'se|an|sh|ch|ek)\b)|\d)")
+C_BRACKET = re.compile(r"\s*\((?:ex|late|now|or)\b[^)]*\)?|\s*\((?:WRECKED|LOST|STRANDED|BROKEN UP|CONDEMNED|MISSING|FOUNDERED|ABANDONED|BURNT|SUNK|DISMANTLED|HULK|COLLISION)[^)]*\)?")
+C_RIG_END = re.compile(r"\s((?:W|I|C|Stl|Irn|Cmp)\s(?:\d ?m\s?)?(?:(?:Sc|Pad|Tw)\s?)*(?:Bkn|Bk|Bg|Bn|Sr|Sp|Sw|Kt|K|S|Lr|Cr|Str)(?:Yt)?)$")      # "Sirio Lavarello W Bk"
+def _c_old_kept(name, italics):
+    """Whether the parser of before 2026-12-21 kept this row of a Universal Register (it left out a row whose name came out empty)."""
+    master = ""
+    for it in italics:
+        if it and it in name: master = it; name = name.replace(it, " ")
+    m = re.search(r"\s(" + FLAGS + r")$", name)
+    if m: name = name[:m.start()]
+    dated = re.search(r"\s\d\d-\d\d\b|\s-\d\d\b", name)
+    name = re.sub(r"\s+", " ", re.sub(r"\s\d\d-\d\d\b|\s-\d\d\b", " ", name)).strip()
+    m = RIG_C.search(" " + name)
+    if m: name = (" " + name)[:m.start()].strip()
+    w = name.split()
+    if not master and (m or dated) and len(w) >= 2 and not name.endswith(")"): name = re.sub(r"(\s[A-Z]\.)+$", "", " ".join(w[:-1]))
+    return bool(re.sub(r"\s*-\d\d$", "", name).strip())
+def _c_split(name, italics):
+    """The name line of a Universal Register (1886-1890): "Darling Downs Keen [82-81]", "Vizen I Sc Sr Brazilian Para",
+    "Karl Magnus (ex Wilhelmina Brodersen) WSr". -> name, master, rig, flag, and whether the master was the last word."""
+    d = dict(name="", master="", rig="", flag="", word=False)
+    for it in italics:
+        if it and it in name: d["master"] = it; name = name.replace(it, " ")
+    m = re.search(r"\s(" + FLAGS + r")$", name)
+    if m: d["flag"] = m.group(1); name = name[:m.start()]
+    # a former name or a fate in brackets stands straight after the name, before the master: "Jennie S. Sinclair (ex Beta)",
+    # "Sirio (ex Gimello) Lavarello W Bk", "Marco (WRECKED) Misrochi". All before the bracket is the name.
+    head = None; bm = C_BRACKET.search(name)
+    if bm and re.search(r"[A-Za-z]{2}", name[:bm.start()]) and not re.search(r"\d", name[:bm.start()]):
+        head = name[:bm.start()].strip(); name = " " + name[bm.start():]
+    # the dates stand in square brackets, or with one year only: "[82-81]", "63-", "~87"
+    name = re.sub(r"\s*[\[(]\s?(\d\d)?\s?[-~]\s?(\d\d)?\s?[\])]?(?=\s|$)", lambda m: " %s-%s " % (m.group(1) or "", m.group(2) or "") if m.group(1) or m.group(2) else " ", name)
+    name = re.sub(r"\s(\d\d)-(?=\s|$)", r" -\1 ", name); name = re.sub(r"[~\[]\s?(\d\d)\b\]?", r" -\1", name)
+    m = C_RIG_IN.search(name)        # the rig with the flag and the rest of the row run on after it
+    if m: d["rig"] = m.group(1); d["flag"] = d["flag"] or m.group(2) or ""; name = name[:m.start()]
+    # former names and fates in brackets are no part of the name
+    if head is not None or re.match(r"\s*[^(\s]", name): name = C_BRACKET.sub(" ", name)
+    dated = re.search(r"\s\d\d-\d\d\b|\s-\d\d\b", name)
+    name = re.sub(r"\s+", " ", re.sub(r"\s\d\d-\d\d\b|\s-\d\d\b", " ", name)).strip()
+    m = RIG_C.search(" " + name) or C_RIG_END.search(" " + name)
+    if m: d["rig"] = d["rig"] or m.group(1); name = (" " + name)[:m.start()].strip()
+    if head is not None:
+        if name and not d["master"] and len(name.split()) <= 3 and re.match(r"[A-Z]", name): d["master"] = name
+        d["name"] = head; d["word"] = bool(m or dated); return d
+    w = name.split()       # with the italics lost, the master is the last word before the dates or the rig
+    if not d["master"] and (m or dated or d["rig"]) and len(w) >= 2 and not name.endswith(")"):
+        d["master"] = w[-1]; name = re.sub(r"(\s[A-Z]\.)+$", "", " ".join(w[:-1])); d["word"] = True
+    d["name"] = re.sub(r"\s*-\d\d$", "", name).strip(" [(")
+    return d
+def cut_name(s, master_line=False):
+    """The name cell's first line -> (name, master, rig, kind). kind: "" nothing cut, "date", "note" or "rig" (what the
+    name ended at), "master" (a master and his dates only: the dash was lost), "notes" (a note from the first letter)."""
+    lead = RIG_IN.match(s); rig = ""
+    if lead and s[lead.end():].strip(): rig = lead.group(0).strip(); s = s[lead.end():].strip()
+    hits = sorted((x.start(), k) for k, rx in (("date", DATE_IN), ("note", NOTE_IN), ("rig", RIG_IN)) for x in [rx.search(s)] if x)
+    if not hits: return ("", s, rig, "master") if rig and INITM.fullmatch(s) else (s, "", rig, "")
+    pos, kind = hits[0]
+    pre = s[:pos].strip(" ,;:"); rest = s[pos:]
+    if not rig:
+        r = RIG_IN.search(rest); rig = r.group(0).strip() if r else ""
+    if kind != "date" and pos == 0: return s, "", rig, ("rig" if kind == "rig" else "notes")
+    master = ""; mm = INITM.search(pre)
+    if kind == "date" or rig and lead:
+        w = pre.split()
+        if mm: master = mm.group(1); pre = pre[:mm.start()].strip()
+        elif len(w) == 2 and PARTICLE.match(w[0]): master, pre = pre, ""
+        elif len(w) >= 2: master, pre = w[-1], " ".join(w[:-1])
+        else: master, pre = pre, ""
+        if not pre: return "", master, rig, "master"
+    elif mm and mm.start() > 0 and not master_line: master = mm.group(1); pre = pre[:mm.start()].strip()
+    return pre, master, rig, kind
 def ids(c, o, sig=r"[A-Z]{4}"):
     """Take the id cells off the front; returns the index of the next cell."""
     i = 0
@@ -71,7 +163,7 @@ def parse_row(r, fam):
     italics = [tag(m) for x in r for m in re.findall(r"<i>(.*?)</i>", x)]
     c = [lines(x) for x in r]
     if len(c) < 9: return None
-    o = dict(no="", official_no="", signal="", name="", master="", material_rig="", tons="", tons_other="", tons_gross="", tons_basis="", built_year="", builder="", built_where="", owners="", port="", flag="")
+    o = dict(name_cell="", name_mark="", master_cell="", no="", official_no="", signal="", name="", master="", material_rig="", tons="", tons_other="", tons_gross="", tons_basis="", built_year="", builder="", built_where="", owners="", port="", flag="")
     # steamers (1893): the entry number read into the name cell and the id column lost -> "276 Davin 75-88"
     m = re.fullmatch(r"(\d{1,4})\s+([A-Z—].*)", c[0][0]) if fam in ("s", "b") and c[0] else None
     if m: c = [[m.group(1)], [m.group(2)] + c[0][1:]] + c[1:]
@@ -94,8 +186,37 @@ def parse_row(r, fam):
     while i < len(c) and not (c[i] and re.search(r"[A-Za-z—]", c[i][0])): i += 1
     # Universal Register: a short class or code column ("G", "NV", "DN") before the name
     if fam == "c" and i + 1 < len(c) and c[i] and re.fullmatch(r"[A-Z]{1,3}\.?", c[i][0]) and c[i + 1] and re.match(r"[*\s]*[A-Z][a-z'A-Z]", c[i + 1][0]): i += 1
+    # the name cell: the first cell with letters. A cell of leaders ("....."), or an empty cell with the tonnage after it, is a
+    # ditto row whose dash was not read: until 2026-12-21 the search ran on to the right and took the builder or the
+    # owner for the name ("W. Robertson", "H. Fellows &"). An entry number read on a line of its own above the name is dropped.
+    i0 = i; mark = ""
+    while i < len(c):
+        x = c[i]
+        if x and re.fullmatch(r"[.…·\s]{2,}", x[0]): mark = "leaders"; x[0] = "—"; break
+        if x and re.fullmatch(r"\d{1,4}", x[0]) and len(x) > 1 and re.search(r"[A-Za-z—]", x[1]):
+            if not o["no"]: o["no"] = x[0]
+            del x[0]
+        if x and re.search(r"[A-Za-z—]", x[0]): break
+        if x and i > i0 and fam != "c" and re.fullmatch(r"-?\d{2,5}(-\d{2,5})?", x[0].replace(" ", "")): mark = "blank"; break
+        i += 1
     if i >= len(c): return None
-    nm = c[i]; name = nm[0]; i += 1
+    if mark == "blank": nm = ["—"]; i = i0
+    else: nm = c[i]; i += 1
+    o["name_cell"] = " | ".join(nm)
+    # a dash or a mark read on a line of its own above the name: "— | Ipiros | Jeanoulis -88". The second line is the name
+    # when the master stands on the third and the second is not itself a master, a rig or a note
+    if fam != "c" and len(nm) >= 3 and re.fullmatch(r"[—–\-.…· *]+", nm[0]) and re.match(r"[A-ZÆØÅÄÖÜ][\w'’.-]*[a-zæøåäöüé]", nm[1]) \
+            and not MASTER_LINE.match(nm[1]) and not RIG_IN.search(nm[1]) and not NOTE_IN.search(nm[1]) and MASTER_LINE.match(nm[2]):
+        nm = nm[1:]; mark = "under_dash"
+    name = nm[0]; o["name_mark"] = mark
+    marks0 = re.findall(r"<(b|i)>\s*" + re.escape(name[:12]), r[i - 1]) if mark != "blank" and i - 1 < len(r) else []
+    if marks0 and not mark: o["name_mark"] = marks0[0]
+    # the entry number or the official number read in front of the name: "161 Camperdown", "95814 Englishman"
+    m = re.match(r"(\d{1,6})\.?\s+(?=[A-ZÆØÅÄÖÜ—])", name)
+    if m and not re.match(r"\d ?(?:Dk|B ?H|Mst|M\b)", name):
+        d = m.group(1); name = name[m.end():]
+        if len(d) <= 4 and not o["no"]: o["no"] = d
+        elif len(d) >= 5 and not o["official_no"]: o["official_no"] = d
     # a signal code or an ex-name read into the name cell
     for x in list(nm[1:]):
         m = re.match(r"([A-Z]{4})\b", x)
@@ -108,19 +229,13 @@ def parse_row(r, fam):
         if m: o["material_rig"] = (m.group(2) + " " + m.group(1)).strip(); name = (" " + name)[:m.start()].strip()
         if len(nm) > 1: o["master"] = re.sub(r"^\d ?M\w* ?\w{1,3} (?=[A-Z])", "", nm[1])
     elif fam == "c":
-        for it in italics:
-            if it and it in name: o["master"] = it; name = name.replace(it, " ")
-        m = re.search(r"\s(" + FLAGS + r")$", name)
-        if m: o["flag"] = m.group(1); name = name[:m.start()]
-        dated = re.search(r"\s\d\d-\d\d\b|\s-\d\d\b", name)
-        name = re.sub(r"\s\d\d-\d\d\b|\s-\d\d\b", " ", name); name = re.sub(r"\s+", " ", name).strip()
-        m = RIG_C.search(" " + name)
-        if m: o["material_rig"] = m.group(1); name = (" " + name)[:m.start()].strip()
-        # with the italics lost, the master is the last word before the dates or the rig
-        w = name.split()
-        if not o["master"] and (m or dated) and len(w) >= 2 and not name.endswith(")"):
-            o["master"] = w[-1]; name = re.sub(r"(\s[A-Z]\.)+$", "", " ".join(w[:-1]))
-        elif i < len(c) and c[i] and re.fullmatch(r"[WISC]\w{0,6}", c[i][0]): o["material_rig"] = c[i][0]; i += 1
+        old_kept = _c_old_kept(name, italics)
+        d = _c_split(name, italics)
+        if not d["name"]: d = _c_split(name, [])        # the whole line in italics: the type cannot tell the master from the name
+        name = d["name"] if old_kept else ""            # a row left out before stays out, so the rows keep their numbers
+        if old_kept and not name: name = "—"; o["name_mark"] = "blank"
+        o["master"] = d["master"]; o["flag"] = d["flag"]; o["material_rig"] = d["rig"]
+        if not d["word"] and i < len(c) and c[i] and re.fullmatch(r"[WISC]\w{0,6}", c[i][0]): o["material_rig"] = c[i][0]; i += 1
         if len(nm) > 1 and not o["master"]: o["master"] = nm[1]
     else:
         if len(nm) > 1 and not RIG_A.match(nm[1]): o["master"] = nm[1]
@@ -131,7 +246,24 @@ def parse_row(r, fam):
                 if j > i and not o["master"] and c[i]: o["master"] = c[i][0]
                 if j >= i: i = j + 1
                 break
+    if fam in ("a", "s") and re.fullmatch(r"[A-Z]{4}", name.strip()):      # the signal letters read in the name's place
+        o["signal"] = o["signal"] or name.strip(); name = "—"; mark = o["name_mark"] = "blank"
+    if fam != "c" and mark != "blank":
+        pre, mast, rig, kind = cut_name(name, any(MASTER_LINE.match(x) for x in nm[1:]))
+        if kind in ("date", "note", "rig", "master"):
+            name = pre or "—"
+            if mast and (kind == "master" or not o["master"] or not MASTER_LINE.match(o["master"])): o["master"] = mast
+            if rig and not o["material_rig"]: o["material_rig"] = rig
+        if kind in ("master", "notes"): o["name_mark"] = kind
+    if fam != "c" and o["master"]:          # the master's line run on into his dates, the notes and the rig
+        hits = [x for x in (DATE_IN.search(o["master"]), NOTE_IN.search(o["master"]), RIG_IN.search(o["master"])) if x and x.start() > 0]
+        if hits:
+            r = RIG_IN.search(o["master"])
+            if r and not o["material_rig"]: o["material_rig"] = r.group(0).strip()
+            o["master_cell"] = o["master"]            # as read, for renamings.py: "(ex Joseph Fish)" stands on the master's line
+            o["master"] = o["master"][:min(x.start() for x in hits)].strip(" ,;[(")
     o["name"] = re.sub(r"\s*-\d\d$", "", name).strip()
+    if not o["name"] and fam != "c" and nm[0].strip(): o["name"] = "—"; o["name_mark"] = o["name_mark"] or "blank"     # the row stays, without a name of its own
     o["master"] = re.sub(r"\s*(\d\d)?-\d\d(-\d\d)?$", "", o["master"]).strip()
     # the build year anchors the rest
     yi = next((j for j in range(i, len(c)) if c[j] and YEAR.fullmatch(c[j][0])), None)
@@ -171,7 +303,7 @@ def parse_row(r, fam):
         if len(rest) >= 2: o["owners"] = rest[-2]
         if len(rest) >= 3: o["builder"] = rest[0]
     return o
-COLS = ["volume", "year", "chunk", "table", "no", "official_no", "signal", "name", "master", "material_rig", "tons", "tons_other", "tons_gross", "tons_basis", "built_year", "builder", "built_where", "owners", "port", "flag", "cells"]
+COLS = ["volume", "year", "chunk", "table", "no", "official_no", "signal", "name", "master", "material_rig", "tons", "tons_other", "tons_gross", "tons_basis", "built_year", "builder", "built_where", "owners", "port", "flag", "cells", "name_cell", "name_mark", "master_cell"]
 
 # Dropped ditto dash (2026-12-13). The register prints a dash for "same name as above"; in the 1890s sailing books
 # Chandra often drops it (1893 most of all), so the row's name cell opens with the master ("Mikulich", "F. Torp 82-84",
@@ -195,11 +327,16 @@ def _on_run(keys, W=10):
                 if ks[a] <= ks[c] and b[c] + 1 > b[a]: b[a] = b[c] + 1
         ok.append(f[i - lo] + b[i - lo] - 1 == max(f))
     return ok
-def dashless(names):
-    """For each name: "rig" (empty name cell), "master" (dash dropped) or ""."""
+def dashless(names, cells=None, initials_only=False):
+    """For each name: "rig" (empty name cell), "master" (dash dropped) or "". `cells`: (name_cell, name_mark) of each row.
+    A first line in bold, or one with the master on the line under it ("Elis | A. Mattsson"), is a name wherever it
+    stands in the alphabet (2026-12-21): single-word names on out-of-order pages were being taken for masters."""
     out = []
-    for x in names:
-        out.append("" if re.fullmatch(r"[—–\-. ]+", x) or not re.search(r"[A-Za-z]{2}", x) else ("rig" if RIG_A.fullmatch(x.strip()) else None))
+    for n, x in enumerate(names):
+        cell, mk = cells[n] if cells else ("", "")
+        under = cell.split(" | ")[1:2]
+        named = not RIG_A.fullmatch(x.strip()) and not INITM.fullmatch(x.strip()) and (mk == "b" or (mk != "i" and under and MASTER_LINE.match(under[0]) and not RIG_A.match(under[0])))
+        out.append("" if named or re.fullmatch(r"[—–\-. ]+", x) or not re.search(r"[A-Za-z]{2}", x) else ("rig" if RIG_A.fullmatch(x.strip()) else None))
     idx = [i for i, c in enumerate(out) if c is None]
     keys = [_k(names[i]) for i in idx]
     # a name whose first letter is not one that at least a quarter of its 20 neighbours share is out of place too
@@ -207,7 +344,7 @@ def dashless(names):
     for j, (i, ok) in enumerate(zip(idx, _on_run(keys))):
         near = collections.Counter(k[:1] for k in keys[max(0, j - 10):j + 11])
         if ok and near[keys[j][:1]] * 4 >= sum(near.values()): out[i] = ""
-        else: out[i] = "master" if MASTERISH.search(names[i].strip()) else ""
+        else: out[i] = "master" if (INITM.fullmatch(names[i].strip()) if initials_only else MASTERISH.search(names[i].strip())) else ""
     return out
 
 if __name__ == "__main__":
@@ -235,7 +372,7 @@ if __name__ == "__main__":
                 w = csv.DictWriter(fh, COLS, delimiter="\t"); w.writeheader(); w.writerows(out)
         # entries for the linker: a dash for a name means the name above
         E = []; prev = ""
-        dl = dashless([o["name"] for o in out]) if fam == "a" else [""] * len(out)
+        dl = dashless([o["name"] for o in out], [(o.get("name_cell", ""), o.get("name_mark", "")) for o in out], fam == "s") if fam in ("a", "s") else [""] * len(out)
         # Chandra's loops and stuck names (not_names.py, 2026-12-19); entry ids keep counting the rows left out
         marks = run_marks(out, lambda o: o["name"].strip(), lambda o: o["master"], lambda o: o["no"], lambda o: (o["chunk"], str(o["table"])))
         for n, o in enumerate(out):
@@ -243,9 +380,12 @@ if __name__ == "__main__":
             nm = o["name"]; basis = "printed"
             nm = re.sub(r"^\d{1,4}\.\s+(?=[A-ZÆØÅÄÖÜ])", "", nm)                                # "13. Karames": the entry number read into the name
             # a note, a class column or a bare rig read where the name should be: the name is not known
-            code = fam == "c" and re.fullmatch(r"\*?[A-Z]{2}", nm.strip())
+            code = (fam == "c" and re.fullmatch(r"\*?[A-Z]{2}", nm.strip())) or re.fullmatch(r"\*?BT ?[.,]? ?\d[\d.,]*", nm.strip())      # a class code; a Board of Trade date ("BT.58")
             rigonly = RIG_A.fullmatch(nm.strip()) or BARE_RIG.fullmatch(nm.strip())
-            if marks[n] == "stuck" or note_only(nm) or code or (rigonly and fam == "c"):
+            mk = o.get("name_mark", "")
+            if mk in ("master", "blank", "leaders") and prev and marks[n] != "stuck":     # the dash was not read (2026-12-21)
+                nm, basis = prev, "carried_no_dash"
+            elif marks[n] == "stuck" or note_only(nm) or mk == "notes" or code or (rigonly and fam == "c"):
                 if rigonly and not o["material_rig"]: o["material_rig"] = nm.strip()
                 # a row with a tonnage or a build year is a real entry whose name was not read: it keeps what was read in
                 # the name's place, marked "note_as_name", so the linker can still join it by its facts (most are joined
@@ -253,7 +393,7 @@ if __name__ == "__main__":
                 # wrong name and tonnage, and a row with no facts is no entry: both are left without a name.
                 if marks[n] != "stuck" and (o["tons"] or o["built_year"]): st["note_as_name"] += 1; basis = "note_as_name"
                 else: st["name_not_known"] += 1; nm, basis = "", "none"
-            elif rigonly and fam in ("s", "b") and prev:       # the steamer and 1888-89 books: as the sailing books below
+            elif rigonly and fam in ("s", "b") and prev and basis == "printed":       # the steamer and 1888-89 books: as the sailing books below
                 if not o["material_rig"]: o["material_rig"] = nm.strip()
                 nm, basis = prev, "carried_no_dash"
             elif re.fullmatch(r"[—–\-. ]+", nm) or not re.search(r"[A-Za-z]{2}", nm): nm, basis = prev, ("carried" if prev else "none")
