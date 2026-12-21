@@ -1,0 +1,101 @@
+n	entry_id	cause	page_crop_read	note
+0	1892St_09374	ocr_cells_moved_between_rows	yes	row mixed: page 471 '—'(Royal Saxon) WoodPad 109 b1879 Rennoldson, R.Brown Aberdeen, master Bournaker; ours name Royal Standard, master J.Clark, year 1871 (next row), tons blank
+1	1868_05958	ocr_cells_moved_between_rows	yes	OCR cell slip: page Independent/Egan 248 P.E.Isl 1864; Chandra row has Aberdn 1839 Turnbull (row 6's); master read into name (no rig printed)
+2	1836_01649	not_an_entry_of_its_own	yes	note line (new master T.Spence, 81) under entry 9 read by Chandra as a numbered row; not an entry
+3	1888UR_17124	parser	yes	parser: UR 1888 name cell 'Moss Rose (ABANDONED) Crosbie -87 W Bk' not split; facts right; partner 1884/85 v23
+4	1860_07485	ocr_cells_moved_between_rows	yes	OCR: Chandra dropped the dash name cell and slid Swns'a/Stephns& from row above; page — Bk Tully 387 Sndrld 1858 J.Tully (=Mary v6); ours named C. Stephns
+5	1894SV_20429	parser	yes	parser: Chandra read 'TNCS ¦ Elis | A. Mattsson' right; no official number so parser missed the name and carried Eagle Crag; next row (Elida) also misnamed
+6	1830S_02936	unclear	no	estimate wrong (1830S); Chandra row repeats cells of row above (Massa. 1828 Robinson) so likely B
+7	1864_03078	ocr_cells_moved_between_rows	yes	OCR row slip: page Dependant Sr Romeril 156 Uleb'g 1852 Solomon London; Chandra gave it Deogaum's Grn'ck 1845 Friend; partner v10 exists
+8	1841_02591	not_an_entry_of_its_own	yes	interlinear note (C.— pt I.B. Chegwin Srprs 41) read as numbered row 8; real row 8 lost its number
+9	1850_08210	ocr_cells_moved_between_rows	yes	OCR: rows scrambled; page 2 Prudence Sr J.Angel 165 Bidefd 1838 (v18 partner); Chandra gave Prudence 146 + Prowler's facts
+10	1868_10285	ocr_cells_moved_between_rows	no	ours Ranger Bk J.Norie 297 with builder sub-line 'Gibson 2mo.' in build cells, as do the rows around; partner v8 Ranger 297 Sndrld 1864
+11	1886_03485	not_an_entry_of_its_own	no	1886 page read twice; 1886_03403 (with build and owner) is in the v11 ship; this second reading lacks the right half of the row
+12	1881_14389	scan_clips_name_column	yes	scan clips the name column (ron, dgeon, eka); page = [Widgeon] ScwSr Botwright 503 Newcastle 1876 Gen.Stm.Nav; name taken from sub-line 'ron'(Iron); partner Widgeon 1877 v21
+13	1865_11060	ocr_cells_moved_between_rows	yes	OCR cell slip: page — Sk J.Thomas 31 Abryst 1845 Morgan&c; Chandra gave Bristol 1831 M'nning London (row above)
+14	1892SV_04269	not_an_entry_of_its_own	yes	fragment: master sub-line 'W.Parry IB' of City of Bangor (linked, v32) made a second entry; Chandra table garbled there
+15	1873_14863	not_an_entry_of_its_own	yes	1873 page read twice (1873_14642 reads 759 and is linked, v24); this copy reads 769
+16	1838_09306	not_an_entry_of_its_own	no	junk rows: 1838 Chandra merged note lines into cells, parser made entries of survey notes (tons 35 = year); not an entry
+17	1869_04834	ocr_cells_moved_between_rows	yes	OCR cell slip: Florist Bn 135 given P.E.Isl 1863 T.Heal Newprt from the Pope row 6 lines up; true Whitvn 1869 Huddart (v14)
+18	1899St_10355	ocr_cells_moved_between_rows	no	not seen; 1899St Chandra table garbled into fragments (Sampson row holds survey notes; master sub-lines read as names)
+19	1890_33841	not_an_entry_of_its_own	no	the v4 Yemassee ship already holds an 1890 entry (1890_32589, under S: ex Santo Domingo); second listing in the volume
+20	1840_12975	parser	no	not seen (blank page located); supplement row 'Sir J. Gordon Davidson 101 Garmh 1841' read right, parser prefixed 'Sophia'
+21	1896SV_00315	ocr_cells_moved_between_rows	yes	OCR row slip: page 318 Aghatomia WoodBg 162 Austria 1874 Vasilaki (v7 partner); Chandra gave it Agent Petersen's facts two rows up; whole run misaligned
+22	1836_00390	parser	yes	master taken for name: page '1 — J.Palmer 418 London'; Chandra dropped the dash, put note I.B. in name cell; parser named the ship J. Palmer and carried it down
+23	1889_04705	scan_clips_name_column	yes	scan clips first letters of name column (1889 Google scan): [T.N.M]advig ScwStm Iron 1334 Elsinore 1884; partner 1885 T. N. Madvig
+24	1854_10634	ocr_cells_moved_between_rows	yes	OCR slip: sub-line '83 Srprs49 Drp.51' of another row attached to Violante; true 173 N.Scot 1853 (v15)
+25	1886_31125	parser	yes	parser: 1886 '* Saint Ronans I Sc4mBk 2Dks & Awn Dk 4B' not split into name and rig; facts right; partner S. Ronans 1883 v11
+26	1876_07624	parser	no	1876 Palmerston S Mills 1247; Chandra has Grenck/1864/Farnworth but with an extra dimension-note cell; parser took columns one out; partner v33
+27	1890_27007	parser	no	1890 Bangor Castle (ex Palmerston); parser took the Board of Trade cell 'BT.58' as the name (927 such 'BT' names within 4 years)
+28	1898SV_13346	parser	no	1898SV supplement; Chandra read 'Antjelina | L. Ulpts'; parser missed name (no official number) and carried 'Alice'
+29	1894SV_12611	read_cleanly_no_partner_found	no	1894SV Manoel Espregueira WoodSr 192 Vianna 1889 read cleanly; no same name within 4 years; 1897 Arlando has same tons/year/place (renamed?)
+30	1890_05330	parser	no	1890 'Concezione Immacolata WBg | Singo' split as name Concezione, master Immacolata; partner 1886 Concezione Imacolata v10
+31	1883_09460	scan_clips_name_column	no	1883 name column clipped (llen, na Percival, i Codolar)
+32	1862_04234	ocr_cells_moved_between_rows	no	1862 dashes dropped and builder sub-line in build cells; rig mark 'Scw' carried as ship name (791 'Scw' names)
+33	1833S_14156	unclear	no	1833S Two Sisters, row not matched (master 'True Frien-' is a name from another row)
+34	1868_06702	not_an_entry_of_its_own	no	Chandra repeated row (489 and 490 both J. Shields 238; 491 invented 'Hall Hall Hall'); duplicate of linked v32 entry
+35	1893SV_12032	parser	no	1893SV name cell 'Raphael E.W. Harkness F&YM6,90' not split (Chandra ran lines together); partner 1894SV Raphael v5
+36	1899SV_04864	ocr_cells_moved_between_rows	yes	1899SV names two-three rows off their facts; page 134 Geneviève SteelBk 1101 St.Denis 1894; Chandra 'Genévère' with Genista's Liverpool 1882 Sandbach
+37	1865_06716	not_an_entry_of_its_own	yes	sub-line '445 w.pt F.&s.62' under Louise (Hasseth, 449) read as a row and named Louise Jewett
+38	1840_13093	ocr_cells_moved_between_rows	no	1840 steamers list; Chandra repeated one cell text down five rows ('2 mo RP & O. plk'); builds lost
+39	1853_08115	not_an_entry_of_its_own	no	1853 row '— I. B. ¦ ¦ 88' is a note sub-line (tonnage) made an entry
+40	1900SV_10613	ocr_cells_moved_between_rows	no	1900SV Chandra repeated 'Skjold E.N.K. Nielsen' over three rows and shifted cells (tons blank, built year 1592); partner 1897SV also v1
+41	1866_03812	parser	no	1866 England ScwStm Stevens 1754; Chandra kept builder sub-line with the build cells ('Robinsn | Amstr', '1mo. | 1855'); parser took the builder and '1mo.'; partner v5
+42	1830U_14574	parser	no	1830U Twende Brodre; Chandra cell 'SD | 130' pushed parser columns one out (tons=30, built=owner); whole page v1
+43	1890_31687	thin_entry_as_printed	no	thin entry as printed (name, flag, tons)
+44	1857_02314	ocr_cells_moved_between_rows	yes	Climax Sr R.Bale 71 P.E.Isl 1850 R.Heard (v6); Chandra gave 867 and notes from row 5's sub-line
+45	1850_11930	ocr_cells_moved_between_rows	yes	'—& Sally Bn J.Jenn'ngs 107 Swns'a 1814 G.Rowe' (William & Sally); Chandra gave 506 Sndrld 1842 Marflitt from rows above; prefix carried as 'R.'
+46	1841_05053	ocr_cells_moved_between_rows	no	1841 Grasshopper T.Ley 402 with 'Srprs 42 Robinson Lan. Bombay' in build cells
+47	1831S_05407	parser	no	1831S George Sr Donovan 64; note 'sD' kept in the build place ('sD French' vs 'French'); partner v6 lacks 1831S; 240 entries have 'sD' so, 135 of them one-volume
+48	1897SV_01937	read_cleanly_no_partner_found	no	1897SV '—' WoodBn 205 Syra 1871 Mysia (Turkish coaster), dash carried; no same name nearby
+49	1833S_09639	linker	no	1833S Mary Sp Peake 84 Lyme 1826 Curtis read cleanly; the identical entry 1832S_09632 is also one-volume: not joined (1,856 Marys within four years)
+50	1887_20146	read_cleanly_no_partner_found	no	1887 Peter Reimers WBk German 383 Sunderland 1860 Leer, clean; no same name within 4 years
+51	1898St_05756	ocr_cells_moved_between_rows	no	1898St Hogio Maru; Chandra merged cells ('1894 Mihara Mannosuke'), parser got no facts; partner 1899St v2
+52	1885_14482	linker	no	1885 Power ScwStm Tug 34 tons Newprt 1885 Collier; partner v4 has 19 tons (other tonnage figure); name, place, year, owner agree
+53	1850_11819	ocr_cells_moved_between_rows	no	1850 'William Ackers'; Chandra put 'Ackers Bk G. Clark' in the master cell, build cells lost
+54	1893SV_01056	thin_entry_as_printed	no	thin entry as printed (name, rig, tons, owner)
+55	1840_10833	ocr_cells_moved_between_rows	no	1840 Young & Hannah J.Wattie with tons 40 and notes for build; partner v9 244 Sndrld 1831; supplement page with doubled cells
+56	1899St_09340	not_an_entry_of_its_own	no	1899St builder place 'Dumbarton' from London Belle's sub-line made an entry
+57	1880_01934	not_an_entry_of_its_own	no	1880 right-hand columns (port of survey) read as rows; 'Glasgow', 'Liverp'l' as ship names
+58	1888UR_10669	parser	no	1888UR 'Hannah Muters W Sr' not split; partner 1884 Hannah 121 Sunderland 1852 v33
+59	1833U_07097	ocr_cells_moved_between_rows	no	1833U William & Caroline Sw Coates 209 with 'Srprs 30 / 15 / &K.' in build and owner cells; partner v8 Nwcstl 1829
+60	1900St_14505	ocr_cells_moved_between_rows	no	1900St Chandra ran the whole entry into one cell and repeated tonnage cells
+61	1831U_02449	read_cleanly_no_partner_found	no	1831U Auguste G W.Ages 140 Russia Hartzwik; no partner found by name or by facts
+62	1900SV_04854	ocr_cells_moved_between_rows	no	1900SV Chandra repeated '326' and dimensions down three rows; Gerhard given another ship's facts; partner v11 (147 Papenburg 1859)
+63	1861_01513	ocr_cells_moved_between_rows	no	1861 Chandra repeated 'Blanch Bg J. Shaw' and '1850 Wright & c' on adjacent rows
+64	1841_06957	scan_clips_name_column	no	1841 '[K]elsick Wood' first letter clipped, master and build missing
+65	1832U_17483	ocr_cells_moved_between_rows	no	1832U 'Princess | Elizabeth S' name split over two cells by Chandra; master cell holds half the name
+66	1898SV_09525	ocr_cells_moved_between_rows	no	1898SV Chandra repeated 'Thomas / Amlwch / T.E. Williams' on two Nesta rows; this one (233-246, Beaumaris) is likely the v18 ship and the other row took its place
+67	1900St_11235	read_cleanly_no_partner_found	no	1900St Suzanne Céline, steel trawler built 1899; only the last book can hold it
+68	1850_01910	ocr_cells_moved_between_rows	no	1850 Chandra repeated 'Memel 1847 Kaapcke' down three rows; City of Rochester Sw Granger 257 is v12 (Sndrld 1838)
+69	1832U_17656	parser	no	1832U name broken over two rows ('Thomas & H-' / 'annah') not rejoined
+70	1898St_12542	parser	no	1898St Umzinto; Chandra row complete but cells merged, parser columns out (built year 1802 = gross tons); partner v7
+71	1869_07604	ocr_cells_moved_between_rows	no	1869 Liverpool ScwStm Keebles 488 given 'Bridprt 1809 Willmsn & Shields' from other rows
+72	1888_11742	ocr_cells_moved_between_rows	no	1888 Viceroy; tons and dimensions in one cell, no build parsed; partner 1889 v5
+73	1866_04333	ocr_cells_moved_between_rows	no	1866 dashes dropped, notes in name cell; Flying Fish carried to rows of other ships
+74	1850_03469	ocr_cells_moved_between_rows	no	1850 Chandra repeated 'sr Kl & Sr 1847 W. Dalas Nairn' down the rows; Exmouth Sr 148 is v21 (Exmth 1839)
+75	1839_06426	ocr_cells_moved_between_rows	no	1839 Meaburn and Meanwell rows exchanged facts (Meaburn v17 = 87 Boston 1819 Mountain)
+76	1835_05544	parser	no	"1835 cross-reference 'See Supplement: ""HARRIOTT.""' taken as a ship name and carried to the dash rows below"
+77	1898SV_04794	ocr_cells_moved_between_rows	no	1898SV Fazelcurreem given another row's facts (Bath Me. 1860); partner v7 637 Cochin 1856
+78	1846_10856	ocr_cells_moved_between_rows	no	1846 dashes dropped and notes in build cell; Young & Isabella carried
+79	1846_02755	thin_entry_as_printed	no	1846 '2 — I.B. J. Pomeroy 125', an entry printed with master and tons only; Diana too common to join on that
+80	1881_09180	scan_clips_name_column	no	1881 name column clipped; note '5 B. Hds' taken as the name (53 'B. Hds' names nearby)
+81	1899St_08401	ocr_cells_moved_between_rows	no	1899St name cell missing; row starts with master 'M. M. Kuhlic 97-97'
+82	1900St_13908	ocr_cells_moved_between_rows	no	1900St Longwood; Chandra broke the entry into fragment rows (master sub-line 'A. Currie 98-99' became an entry); tons 611 not parsed
+83	1892SV_16165	ocr_cells_moved_between_rows	no	1892SV Steinvora given another row's facts (Newburyport, Arens; ship names in the port column); partner v18 1107 New Glasgow 1875
+84	1859_02159	ocr_cells_moved_between_rows	no	1859 Clansman Bk 247 given the row above's master and build; its own (A. Leslie, Arbrth 1858, v10) sit on the next row
+85	1897St_08974	parser	no	1897St 'Pickwick J.C. Balmanno' name and master in one cell, not split; tons not parsed
+86	1866_12553	parser	no	1866 name broken by a hyphen in the cell ('Charles How- | ard') not rejoined; partner 1867 Charles Howard v22
+87	1892SV_09297	not_an_entry_of_its_own	no	1892SV Gowanbank with scrambled facts; the v4 Gowanbank already holds 1892SV_09406 (second reading of the page)
+88	1830S_08147	read_cleanly_no_partner_found	no	1830S Leander S A.Coffin 313 Conect 1819 Masey, read cleanly; no partner found by name or by facts
+89	1868_03202	ocr_cells_moved_between_rows	no	1868 Chandra repeated 'Whitvn 1839 Whitvn Whn Coaster' on three Diamond rows; partner v21 399 Sndrld 1863
+90	1854_08443	not_an_entry_of_its_own	no	1854 note sub-line of Providence (Smith, 32, v10) made a second entry
+91	1898SV_09637	unclear	no	1898SV dash row (carried as Niord) Wood3MstSr Qvale 116 Bergen 1864; 1899SV has the same facts under 'Niola D. Cormack': the dash was carried from different names in the two books
+92	1900St_02358	ocr_cells_moved_between_rows	no	1900St name cell empty in Chandra row (Ceres, per 1897St 678 Newcastle 1889 Finska); rig and master taken as the name
+93	1849_01458	ocr_cells_moved_between_rows	no	1849 Caroline Alice Bg given 481 Sndrlnd 1847 (Caroline Agnes's)
+94	1900SV_06982	parser	no	1900SV Latona 353 1856 Arendal; Chandra row lacks one empty cell, parser columns out (built place 'O. Hansen'); partner v10
+95	1890_15897	not_an_entry_of_its_own	no	1890 Luigi Fortunato; the v8 ship already holds 1890_15549 (second listing or reading)
+96	1894St_04097	parser	no	1894St Espero; cells merged, parser columns out (built year 1822 = gross tons); partner 1890 v4
+97	1877_08937	parser	no	1877 '— of the Isles S J.Piper 657 Grenck 1864' given prefix 'Macduff' (should be Lord/Lady)
+98	1893SV_13287	read_cleanly_no_partner_found	no	1893SV '—' WoodSr 106 Rizeh 1885, Turkish coaster, dash carried
+99	1830S_03845	linker	no	1830S Eendraught G Spelman 98 Foregn 1803 read cleanly; Underwriters' books spell it Eendraght, A.Spulmn, Sapmr (v3): not joined

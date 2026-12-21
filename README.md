@@ -14,31 +14,31 @@ repository's port gazetteer; a copy of that work is kept here (see *Places named
 - Ids stand until the links behind them have been checked against the page images.
 - Figures for every run, what was checked and what was not, are in the review notes.
 
-## In numbers (run 24, 2026-12-20)
+## In numbers (run 25, 2026-12-21)
 
 | | |
 |---|---|
 | Volumes | 81 (77 Lloyd's Register, 4 Universal Register) |
-| Ship entries | 1,170,291 with a name (1,182,124 rows) |
-| Ships (this linking) | 242,634; 49% in one volume only |
-| Entries linked to another volume | 89.6% |
-| Registry ids | 242,634 live, one for each ship (123,489 in two or more volumes; 68,636 with an official number); 93,537 merged into another id and 59,458 retired, kept so that old ids still resolve |
+| Ship entries | 1,173,331 with a name (1,185,414 rows) |
+| Ships (this linking) | 235,419; 48% in one volume only |
+| Entries linked to another volume | 90.2% |
+| Registry ids | 235,419 live, one for each ship (123,011 in two or more volumes; 66,654 with an official number); 102,697 merged into another id and 61,486 retired, kept so that old ids still resolve |
 
-Evidence on the 913,486 links between volumes:
+Evidence on the 923,511 links between volumes:
 
 | Tier | Links | What it needs |
 |---|---|---|
-| Strong | 80% | the same name, the same build year, and the same tonnage, place built or official number; at least three facts in all |
+| Strong | 81% | the same name, the same build year, and the same tonnage, place built or official number; at least three facts in all |
 | Good | 17% | the name and two facts, or four facts without the name |
 | Weak | 3% | less than that |
 
-By ship, taking each ship's best link (`link_tiers.py`): of the 123,489 ships in two or more volumes, 87.0% have a
-strong link, 10.7% a good one and 2.4% only weak ones. Ships in exactly two volumes (18,912): 53% strong, 35% good,
-12% weak, most of the weak ones joined by their order on the page (1,706 of 2,251).
+By ship, taking each ship's best link (`link_tiers.py`): of the 123,011 ships in two or more volumes, 87.2% have a
+strong link, 10.5% a good one and 2.3% only weak ones. Ships in exactly two volumes (18,066): 53% strong, 35% good,
+12% weak, most of the weak ones joined by their order on the page (1,603 of 2,130).
 
 Checks that do not depend on these tiers (`data/link_evaluation.txt`): among linked entries that both carry an
-official number, 11.7% disagree (an upper bound on wrong links among numbered ships; in the 1880s mostly
-misread numbers); in 6.6% of ships with two or more build years read, at least one lies more than 2 years
+official number, 11.9% disagree (an upper bound on wrong links among numbered ships; in the 1880s mostly
+misread numbers); in 6.8% of ships with two or more build years read, at least one lies more than 2 years
 from the ship's median (misreadings and wrong links together).
 
 Known weak spots: Lloyd's 1888 and 1889 (about 52% found again in the next book), 1892→1893 Sailing (52%),

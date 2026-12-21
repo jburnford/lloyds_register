@@ -273,3 +273,136 @@ Run 23 with the rule above (spark `linkrun24`, `run24.sh`, `out24/`). The linkin
 minted, 1 found by facts, 10 merged; 395,629 ids, 242,634 live, 93,537 merged, 59,458 retired. Tiers
 (`link_tiers.py`): 913,486 links, strong 80.1%, good 17.2%, weak 2.7%; ships in two or more volumes 87.0 / 10.7 / 2.4;
 exactly two volumes 53.2 / 34.9 / 11.9. The Heritage Centre match was not rerun on run 24.
+
+## A sample of 100 one-volume entries (2026-12-21, run 24)
+
+100 entries drawn at random (seed 24) from the 121,936 entries of run 24 whose ship is in one volume only. Each was
+set beside Chandra's table row, our parsed row, and the same-name entries of the books within four years. For 23
+the page scan was read as well (crop around the row); the other 77 were judged from Chandra's text against our
+parse and the neighbouring books, with no page read. In every one of the 12 cases where a page was read to test a
+suspected slip, the page confirmed it. Verdicts: `LINK_REVIEW_2026-12-21_one_volume_sample.tsv`.
+
+| Cause | Entries |
+|---|---|
+| Chandra moved, repeated or merged cells between rows (build details of the row above, a sub-line's figures, a name two rows off its facts) | 42 |
+| Our parser: name handling (15) or columns one out (7) | 22 |
+| Not an entry of its own: a note line or fragment read as a row (8), or a second reading or listing of a ship already linked in that volume (7) | 15 |
+| Read cleanly, no partner found by name or by facts (one built 1899, in the 1900 book) | 7 |
+| The scan clips the first letters of the name column | 5 |
+| Entry printed with name and tonnage only | 3 |
+| Linker did not join two clean entries | 3 |
+| Unclear (page not found, or the dash carried from different names in two books) | 3 |
+
+So about seven in a hundred are plausibly ships that are in one book; the rest are entries of ships held elsewhere,
+or not entries. The 42 are the OCR limit as it stands: the text is on the page and Chandra read the words, but put
+them on the wrong row. The 22 are ours to fix, and the 15 should not count as ships at all.
+
+Parser faults seen more than once, with a rough count over all entries (pattern counts, upper bounds):
+
+- the name cell of the 1886-1900 books not split into name, master and rig ("Moss Rose (ABANDONED) Crosbie -87 W
+  Bk", "Saint Ronans I Sc4mBk 2Dks", "Pickwick J.C. Balmanno"): about 10,500 entries with a rig left in the name
+  (1,800 one-volume) and 2,600 with master dates or notes (1,300);
+- late sailing-vessel books: where a ship has no official number the name is missed and the name above is carried
+  (Elis read as Eagle Crag, Antjelina as Alice);
+- a Board of Trade date ("BT.58") taken as the name: 1,207 entries (495); "Scw"/"Stm" as the name: 1,962 (296);
+  "B. Hds": 198; "See Supplement": 101;
+- 1834-1885: where Chandra drops the dash of a ditto row, the master is taken for the ship's name and carried down
+  ("J. Palmer", "T. Spence", "C. Stephns"): up to 15,300 entries have an initial and surname as the name (5,200
+  one-volume), some of them real ship names;
+- late steamer books: Chandra merges or drops a cell and every column after it is one out (built year 1802, 1822:
+  the gross tonnage): 5,000 entries of 1890-1900 have a built year outside 1750-1900 (1,100 one-volume);
+- a name broken by a hyphen over two lines or rows not rejoined; a prefix carried from the wrong name; the note
+  "sD" kept in the build place (240 entries).
+
+Linker: 1832S and 1833S each hold "Mary, Sp, Peake, 84, Lyme, 1826, Curtis & C", identical, and both are
+one-volume. Not looked into.
+
+## Names in the 1886-1900 books (2026-12-21, run 25)
+
+`parse_late.py` now ends a ship's name where the master's dates, a survey or deck note, a bracket or the rig begins,
+and no longer takes a master for a name where the ditto dash was lost. Measured on the 22 late volumes as parsed for
+run 24 and parsed again:
+
+| | run 24 parse | new parse |
+|---|---|---|
+| printed names with the rig left in | 12,652 | 1,750 |
+| printed names with the master's dates or a note left in | 2,814 | 73 |
+| printed names with a bracket ("(ex ...)", "(WRECKED)") left in | 9,526 | 436 |
+| names carried down where the dash was not read | 28,158 | 38,146 |
+| entries whose name is the name most other volumes print for the same official number | 96,146 of 141,558 | 100,870 of 143,354 |
+
+The last row is the check: of the entries with an official number that another late volume also prints, 4,724 more
+now carry the name the other volumes give (sailing books 72.6% to 74.0%, steamer books 61.5% to 65.4%, Universal
+Register 67.1% to 70.2%). The ceiling is well under 100%, because the official number itself is often a neighbouring
+row's. About 37% of entries have a number to check by.
+
+What changed:
+
+- **One-line name cells** (all books). "Coriolanus J. Gitting 91-91 ssLon. No. 3-3,89 1BH Cem 2Dks" is Coriolanus,
+  master J. Gitting. Dates follow a master, never a name, so "D. Garziano -95" with nothing before it is a ditto row
+  whose dash was lost and takes the name above (`carried_no_dash`).
+- **Universal Register** (1886, 1887, 1888UR, 1890). Dates in square brackets were never recognised
+  ("Darling Downs Keen [82-81]"); former names and fates in brackets stayed in the name and in its key
+  ("Karl Magnus (ex Wilhelmina Brodersen)"); all before such a bracket is now the name and what follows the master.
+- **A blank or dotted name cell** (sailing and steamer books). The search for the name ran on to the right and took the
+  builder or the owner ("W. Robertson", "H. Fellows &"). It now stops at the tonnage: the row is a ditto row.
+- **One-word names out of alphabetical order** (sailing books) were taken for masters and given the name above
+  (Elis became Eagle Crag, Antjelina became Alice). A first line with the master on the line under it, or in bold, is
+  now a name wherever it stands.
+- **Steamer books**: initials and a surname standing alone and out of alphabetical order ("T. Waterbury" among the
+  A's) are a master under a lost dash. Tested by official number: 443 names gained for 151 real names lost; the wider
+  rule the sailing books use (any single word) gained 811 for 290 lost and was not adopted.
+- **1888 and 1889**: 3,320 rows whose name cell opens with the rig ("ScwStm Iron | Bg", the dash lost) were being left
+  out altogether. They are entries with a number, a tonnage and a build year, and are now kept under the name above
+  (66% agree by official number, against 72% for the printed names of those books). The rows of these two volumes are
+  renumbered; `entry_id_remap_1888_1889_2026-12-21.tsv` (in the working folder, not the repository) maps run 24's ids
+  to the new ones, for `lrf_joins.tsv` (29 rows) at the next run. No other volume gains or loses a row.
+- A Board of Trade date ("BT.58") or the signal letters read as the name are no longer names.
+
+Of the 12 late-book parser faults in the sample of 100 above, five are mended (Moss Rose, Elis, Antjelina, Raphael,
+Hannah); "BT.58" is no longer a name; four are column faults, not name faults; "Pickwick J.C. Balmanno" (a master
+with no dates on the name's line) and "Saint Ronans I Sc4mBk 2Dks" (see below) are not.
+
+Not done, and seen while testing:
+
+- **Entries split over two or three rows** in the steamer books (number and name on one row, official number and
+  master on the next, signal letters and decks on a third). The second and third rows are still entries of their own,
+  now under the right name but as copies.
+- **Names carried under a dash are right only about half the time** in the sailing and steamer books (60% and 50% by
+  official number, 72% in 1888-89): a wrong name above, or an official number repeated down the page, is carried too.
+- In the Universal Register 486 rows that the old parser left out for want of a name (the whole line in italics:
+  "Ikhsan Huda Mehemed WBg Turkish") stay out, so that the rows of those four volumes keep their numbers.
+- In the Universal Register, with the italics lost, the last word before the rig is still taken for the master, so a
+  two-word name printed without a master loses its second word ("Saint Ronans I Sc4mBk" becomes Saint, master Ronans).
+- Registry keys hold the name, so ships whose every entry is renamed here will get new registry ids at the next run.
+
+### Run 25
+
+| | run 24 | run 25 |
+|---|---|---|
+| entries with a name | 1,170,291 | 1,173,331 |
+| ships | 242,634 | 235,419 |
+| ships in one volume | 119,145 (49%) | 112,408 (48%) |
+| entries in one-volume ships | 121,936 | 115,227 |
+| ships in two or more volumes | 123,489 | 123,011 |
+| entries linked to another volume | 89.6% | 90.2% |
+| links between volumes | 913,486 | 923,511 |
+| linked pairs with official numbers that differ (held-out half) | 11.70% | 11.91% |
+| ships with an entry off on build year and tonnage at once | 818 | 842 |
+
+By volume the share of entries linked rose two to four points in the steamer books (1900 steamers 66% to 70%, 1899
+74% to 77%, 1892 86% to 89%), two in the Universal Register and one or two in the sailing books. The ships in two or
+more volumes fell by 478 because pieces of one ship were joined: 9,160 registry ids were merged into another.
+
+Is the new linking sound? By kind of link, counting pairs where both entries carry an official number: same-name
+links differ on the number in 9.9% of pairs in both runs (18,272 of 185,071; 18,916 of 190,670); names one letter
+apart 14.3% and 14.2%; links without the name 24.3% and 23.1%. What moved is the mix: links on the
+official number alone fell from 19,233 to 17,296 and links without the name from 90,116 to 87,191, while same-name
+links rose by 15,153 (796,723 to 811,876). The overall figure rose from
+11.70% to 11.91% because there are more links, not because any kind got worse. The 11,055 more former names in
+`renamings.tsv` made almost no new links (4,425 renamed links before, 4,446 now), and the renamed links that can be
+checked by number are few and no better (61 of 198 differ before, 82 of 214 now).
+
+`registry.py` now also finds an entry by its entry id when its key has changed, if the row on file stands in the
+same block of the same volume with the same printed number or tonnage (`entry_id_remap.tsv` for 1888 and 1889).
+3,973 ids were minted and 2,049 retired.

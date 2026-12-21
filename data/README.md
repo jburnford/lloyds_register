@@ -1,5 +1,14 @@
 # Data
 
+Run 25 (2026-12-21): run 24 with the names of the 1886-1900 books read anew (`parse_late.py`). A name now ends
+where the master's dates, a note, a bracket or the rig begins; a master standing alone is a ditto row and takes the
+name above; a blank name cell no longer takes the builder or owner for the name. 3,320 rows of 1888 and 1889 that
+were left out (the name cell opening with the rig) are kept, so the entry ids of those two volumes changed.
+`renamings.tsv.gz` has 11,000 more former names, read from the whole name cell. 235,419 ships (242,634 in run 24),
+112,408 of them in one volume (119,145); 90.2% of entries linked (89.6%); 3,973 registry ids minted, 9,160 merged
+into another. By kind of link, the share of linked pairs whose official numbers differ is unchanged (9.9% for
+same-name links in both runs). The Heritage Centre match is not rerun. See `LINK_REVIEW_2026-12-19_one_volume.md`.
+
 Run 24 (2026-12-20): run 23 with one rule added to the order pass of the linker. Where two or more entries carry a
 name in both of two neighbouring books, a same-name pair is no longer joined when all that agrees is a tonnage near
 but not the same figure, or a build year, place built or port alone, or the name alone. The rig column, which the
