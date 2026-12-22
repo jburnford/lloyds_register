@@ -15,7 +15,7 @@
 <button class="mode" id="mode" type="button" aria-pressed="false">Dark mode</button></nav></header>
 <main class="page">
 <h1>Ships</h1>
-<p class="lede">Search the ships found in two or more volumes by name, as the register spells it most often. Part of a name will do.</p>
+<p class="lede">Search the ships found in two or more volumes by name: any name an entry prints, a former name or a misreading, will find the ship. Part of a name will do.</p>
 <form class="search-box" id="f" role="search">
   <input type="search" id="q" placeholder="Name, e.g. Cutty Sark" aria-label="Ship name" autofocus>
   <label>built from <input type="number" id="a" min="1700" max="1900" placeholder="1700"></label>
@@ -32,25 +32,27 @@
 (async function(){
   const [rows,P]=await Promise.all([LR.ships(),LR.places()]);
   const pname=new Map(P.places.map(p=>[p.k,p.n]));
-  const keys=rows.map(r=>LR.key(r[1]));
+  const keys=rows.map(r=>LR.key(r[1])), akas=rows.map(r=>r[11]?r[11].split('|'):[]), akeys=akas.map(a=>a.map(LR.key));
   const $=id=>document.getElementById(id); let hits=[], shown=0;
   function run(){
     const q=LR.key($('q').value), a=+$('a').value||0, b=+$('b').value||9999, pl=LR.key($('pl').value);
     const u=new URLSearchParams(); if($('q').value) u.set('q',$('q').value); if($('a').value) u.set('from',$('a').value); if($('b').value) u.set('to',$('b').value); if($('pl').value) u.set('place',$('pl').value);
     history.replaceState(null,'',u.toString()?'?'+u:location.pathname);
-    hits=[];
+    hits=[]; const via=new Map();
     for(let i=0;i<rows.length;i++){const r=rows[i];
-      if(q&&!keys[i].includes(q)) continue;
+      if(q&&!keys[i].includes(q)){const j=akeys[i].findIndex(k=>k.includes(q)); if(j<0) continue; via.set(r,akas[i][j]);}
       if((a||b<9999)&&!(r[2]&&r[2]>=a&&r[2]<=b)) continue;
       if(pl&&!LR.key((pname.get(r[3])||'')+' '+r[9]).includes(pl)) continue;
       hits.push(r);}
-    if(q) hits.sort((x,y)=>(LR.key(x[1])===q?0:1)-(LR.key(y[1])===q?0:1)||(LR.key(x[1]).startsWith(q)?0:1)-(LR.key(y[1]).startsWith(q)?0:1));
+    const nk=r=>LR.key(via.get(r)||r[1]);
+    if(q) hits.sort((x,y)=>(nk(x)===q?0:1)-(nk(y)===q?0:1)||(nk(x).startsWith(q)?0:1)-(nk(y).startsWith(q)?0:1)||(via.has(x)?1:0)-(via.has(y)?1:0));
+    LR.via=via;
     $('count').textContent=`${LR.fmt(hits.length)} of ${LR.fmt(rows.length)} ships`;
     $('out').innerHTML=''; shown=0; page();
   }
   function page(){
     const add=hits.slice(shown,shown+100).map(r=>{const pn=pname.get(r[3]);
-      return `<li><span><a class="nm" href="ship.html?id=${r[0]}">${LR.esc(r[1])}</a> <span class="sm">${r[0]}</span></span>
+      return `<li><span><a class="nm" href="ship.html?id=${r[0]}">${LR.esc(r[1])}</a> <span class="sm">${r[0]}</span>${LR.via&&LR.via.has(r)?`<br><span class="sm">printed also as “${LR.esc(LR.via.get(r))}”</span>`:''}</span>
       <span>${r[2]||'—'}</span><span class="hide-sm">${pn?LR.esc(pn):(r[9]?`<span class="sm">“${LR.esc(r[9])}”</span>`:'—')}</span>
       <span class="sm hide-sm">${r[5]}–${r[6]} · ${r[7]} vols ${LR.tier(r[8])}</span></li>`;}).join('');
     $('out').insertAdjacentHTML('beforeend',add); shown+=100; $('morep').hidden=shown>=hits.length;
