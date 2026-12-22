@@ -12,6 +12,9 @@ is reported as split and not mapped. Coordinates come from the gazetteer, then f
 region or a country (curated_region, curated_country) are listed, not mapped: a point would claim more than the
 register says. Nothing is corrected: names, masters and places are shown as read.
 
+Every name an entry prints goes into ships.json (other_names), so a ship can be found by a former name or
+a misreading. A place named in any entry outweighs a region or country named in others.
+
 Writes: places.json (mapped places, regions, unlinked forms), ships.json (one row per ship), volumes.json,
 e/NNN.json (each ship's entries, in 512 files by registry number), summary.json.
 """
@@ -55,10 +58,16 @@ for k in extra:
     if k.startswith("oep:") and k not in gaz: sys.exit(f"site_place_coords.tsv: {k} is not in the gazetteer")
 form = {}  # built_where as printed -> (target key, kind)
 target = {}  # key -> dict(name, qid, port, lat, lon, kind)
-for r in rows(D("places", "lloyds_register_places.tsv.gz")):
-    if r["role"] != "built_where": continue
+prows = [r for r in rows(D("places", "lloyds_register_places.tsv.gz")) if r["role"] == "built_where"]
+# a region is one target whatever its printed form: "N. Scot" (no QID on the row) and "Nova Scotia" (Q98931415) alike
+region_qid = {r["linked_name"]: r["wikidata_qid"] for r in prows
+              if r["link_basis"] in REGION and r["linked_name"] and r["wikidata_qid"]}
+for r in prows:
     pid, qid = r["gazetteer_port_id"], r["wikidata_qid"]
-    if pid:
+    if r["link_basis"] in REGION and r["linked_name"]:
+        name = r["linked_name"]; qid = region_qid.get(name, "")
+        key, kind, lat, lon, pid = qid or "region:" + name, "region", None, None, ""
+    elif pid:
         g = gaz.get(pid, {})
         lat, lon = g.get("lat"), g.get("lon")
         qid = g.get("wikidata_qid") or qid
@@ -115,12 +124,17 @@ for s, es in ents.items():
     rid = ids.most_common(1)[0][0]
     if not rid: sys.exit(f"{s}: no registry id")
     g = reg.get(rid, {})
-    votes, printed = collections.Counter(), collections.Counter()
+    votes, rvotes, printed, names = collections.Counter(), collections.Counter(), collections.Counter(), {}
     for e in es:
+        nm = e["ship_name"].strip()
+        if nm: names.setdefault(" ".join(nm.split()), None)
         bw = e["built_where"].strip()
         if not bw: continue
         printed[bw] += 1
-        if bw in form: votes[form[bw]] += 1
+        if bw in form: (rvotes if target[form[bw]]["kind"] == "region" else votes)[form[bw]] += 1
+    # a place named in any entry outweighs a region: "Nova Scotia" in some books and "Maitland, N.S." in others
+    # is one statement, not two. Regions vote only when no entry names a place.
+    votes = votes or rvotes
     place = ""
     if votes:
         top = votes.most_common(2)
@@ -142,7 +156,9 @@ for s, es in ents.items():
     nv = len({e["vol"] for e in es})
     name = g.get("name") or es[0]["ship_name_consensus"]
     tons = num(g.get("tons"))
-    ships.append([rid, name, by or 0, place, tons or 0, min(years), max(years), nv, best.get(s, "weak")[0], pform, st[0]])
+    nk = name.casefold()
+    aka = "|".join(n for n in names if n.casefold() != nk)  # every other name as printed, for search
+    ships.append([rid, name, by or 0, place, tons or 0, min(years), max(years), nv, best.get(s, "weak")[0], pform, st[0], aka])
     shard[int(rid[3:]) % SHARDS][rid] = {
         "name": name, "built_year": by, "place": place, "place_printed": pform, "status": st,
         "tons": tons, "official_no": g.get("official_no", ""), "official_no_agree": g.get("official_no_agree", ""),
@@ -166,7 +182,7 @@ for k in used:
 U = sorted(([f, n[0], n[1]] for f, n in unlinked.items()), key=lambda x: -x[1])
 dump({"places": P, "unlinked": U}, "places.json")
 ships.sort(key=lambda r: (r[1].lower(), r[2], r[0]))
-dump({"cols": ["id", "name", "built", "place", "tons", "first", "last", "volumes", "tier", "printed", "status"], "rows": ships}, "ships.json")
+dump({"cols": ["id", "name", "built", "place", "tons", "first", "last", "volumes", "tier", "printed", "status", "other_names"], "rows": ships}, "ships.json")
 dump({v: {"year": r["year"], "book": r["book"], "url": r["archive_url"], "entries": r["entries"]} for v, r in vols.items()}, "volumes.json")
 for i, d in shard.items(): dump(d, "e", f"{i:03d}.json")
 mapped_places = sum(1 for p in P if p["kind"] == "point")
