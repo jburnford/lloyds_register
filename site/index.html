@@ -71,17 +71,17 @@
     cur=p; if(!keep){more=0; history.replaceState(null,'','#place='+encodeURIComponent(p.k));}
     const rows=await LR.ships();
     let a=+y0.value,b=+y1.value; if(a>b){[a,b]=[b,a];}
-    const list=rows.filter(r=>r[3]===p.k&&(full()||(r[2]&&r[2]>=a&&r[2]<=b+9))).sort((x,y)=>(x[2]||9999)-(y[2]||9999)||x[1].localeCompare(y[1]));
+    const list=rows.filter(r=>r[3]===p.k&&(full()||(r[2]&&r[2]>=a&&r[2]<=b+9))).sort((x,y)=>(x[2]||9999)-(y[2]||9999)||(x[12]||x[1]).localeCompare(y[12]||y[1]));
     const max=Math.max(1,...p.d.map(x=>x[1])), dmin=p.d.length?p.d[0][0]:0, dmax=p.d.length?p.d[p.d.length-1][0]:0, byd=new Map(p.d);
     let bars=''; for(let d=dmin; d<=dmax; d+=10){const c=byd.get(d)||0; bars+=`<i class="${full()||(d>=a&&d<=b)?'':'off'}" style="height:${Math.round(100*c/max)}%" title="${d}s: ${c}"></i>`;}
     const forms=p.f.map(([f,n])=>`<span>“${LR.esc(f)}” ${LR.fmt(n)}</span>`).join(', ');
     const lim=200*(more+1);
-    const items=list.slice(0,lim).map(r=>`<li><span class="yr">${r[2]||'—'}</span><span><a href="ship.html?id=${r[0]}">${LR.esc(r[1])}</a>${r[4]?` <span class="sm">${r[4]} tons</span>`:''}</span><span class="sm">${r[5]}–${r[6]} · ${r[7]} vols</span></li>`).join('');
+    const items=list.slice(0,lim).map(r=>`<li><span class="yr">${r[2]||'—'}</span><span><a href="ship.html?id=${r[0]}">${LR.esc(r[12]||r[1])}</a>${r[12]?` <span class="sm">later ${LR.esc(r[1])}</span>`:''}${r[4]?` <span class="sm">${r[4]} tons</span>`:''}</span><span class="sm">${r[5]}–${r[6]} · ${r[7]} vols</span></li>`).join('');
     panel.innerHTML=`<p><a href="#" id="back">← All places</a></p><h2>${LR.esc(p.n)}</h2>
       <p class="small">${LR.fmt(p.s)} ships${full()?'':`, ${LR.fmt(list.length)} built ${a}–${b+9}`}${p.q?` · <a href="https://www.wikidata.org/wiki/${p.q}">${p.q}</a>`:''}</p>
       ${p.d.length?`<div class="bars" aria-label="Ships by decade built">${bars}</div><p class="small"><span>${dmin}s</span><span>${dmax}s</span></p>`:''}
       <p class="forms">Printed in these ships’ entries: ${forms}</p>
-      <p class="label">Ships, by year built</p><ul class="shiplist">${items}</ul>
+      <p class="label">Ships, by year built, under the name they were built with</p><ul class="shiplist">${items}</ul>
       ${list.length>lim?`<p><button class="btn ghost" id="more">${LR.fmt(list.length-lim)} more</button></p>`:''}`;
     panel.querySelector('#back').onclick=e=>{e.preventDefault();intro();};
     const mb=panel.querySelector('#more'); if(mb) mb.onclick=()=>{more++;show(p,true);};

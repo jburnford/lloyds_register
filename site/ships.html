@@ -52,7 +52,7 @@
   }
   function page(){
     const add=hits.slice(shown,shown+100).map(r=>{const pn=pname.get(r[3]);
-      return `<li><span><a class="nm" href="ship.html?id=${r[0]}">${LR.esc(r[1])}</a> <span class="sm">${r[0]}</span>${LR.via&&LR.via.has(r)?`<br><span class="sm">printed also as “${LR.esc(LR.via.get(r))}”</span>`:''}</span>
+      return `<li><span><a class="nm" href="ship.html?id=${r[0]}">${LR.esc(r[1])}</a> <span class="sm">${r[0]}</span>${r[12]?`<br><span class="sm">built as ${LR.esc(r[12])}</span>`:''}${LR.via&&LR.via.has(r)&&LR.via.get(r)!==r[12]?`<br><span class="sm">printed also as “${LR.esc(LR.via.get(r))}”</span>`:''}</span>
       <span>${r[2]||'—'}</span><span class="hide-sm">${pn?LR.esc(pn):(r[9]?`<span class="sm">“${LR.esc(r[9])}”</span>`:'—')}</span>
       <span class="sm hide-sm">${r[5]}–${r[6]} · ${r[7]} vols ${LR.tier(r[8])}</span></li>`;}).join('');
     $('out').insertAdjacentHTML('beforeend',add); shown+=100; $('morep').hidden=shown>=hits.length;

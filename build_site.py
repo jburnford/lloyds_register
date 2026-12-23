@@ -13,12 +13,13 @@ region or a country (curated_region, curated_country) are listed, not mapped: a 
 register says. Nothing is corrected: names, masters and places are shown as read.
 
 Every name an entry prints goes into ships.json (other_names), so a ship can be found by a former name or
-a misreading. A place named in any entry outweighs a region or country named in others.
+a misreading. first_name is the name at construction when it differs from the name shown (name_at_construction): the
+build-place lists use it. A place named in any entry outweighs a region or country named in others.
 
 Writes: places.json (mapped places, regions, unlinked forms), ships.json (one row per ship), volumes.json,
 e/NNN.json (each ship's entries, in 512 files by registry number), summary.json.
 """
-import argparse, collections, csv, gzip, json, os, sys
+import argparse, collections, csv, difflib, gzip, json, os, re, sys, unicodedata
 
 FACTS = {"tons", "built_year", "built_where", "master", "owner", "home_port", "official_no"}
 NAMED = {"same", "one_letter_apart", "renamed"}
@@ -37,6 +38,36 @@ def rows(path):
     op = gzip.open if path.endswith(".gz") else open
     with op(path, "rt", encoding="utf-8", newline="") as f:
         yield from csv.DictReader(f, delimiter="\t")
+
+
+def nkey(s):
+    s = unicodedata.normalize("NFD", s.lower()); s = "".join(c for c in s if not unicodedata.combining(c))
+    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]", "", s)).strip()
+
+
+def same_name(a, b):  # one name read two ways ("D. Lawrence", "William D. Lawrence"; "Comerciante", "Commerciant")
+    if not a or not b: return False
+    if (len(a) >= 4 and a in b) or (len(b) >= 4 and b in a): return True
+    return difflib.SequenceMatcher(None, a, b).ratio() >= 0.75
+
+
+def name_at_construction(es, former):
+    """The ship's first name, from the register's own evidence; None when it cannot tell.
+
+    If the first entry prints one former name ("ex X"), the ship was renamed before the register met it: X.
+    Otherwise the name of the first entry, if two or more entries carry it or a later entry names it as former;
+    its spelling is the one a later "ex" note prints, else the commonest. A first name read once and named nowhere
+    else (a rig or a master read as the name) is not taken."""
+    k0 = nkey(es[0]["ship_name"])
+    ex0 = [x for x in former.get(es[0]["entry_id"], ()) if nkey(x) and not same_name(nkey(x), k0)]
+    if len(ex0) == 1: return ex0[0]
+    if not k0: return None
+    fam = [e["ship_name"].strip() for e in es if same_name(nkey(e["ship_name"]), k0)]
+    exs = {nkey(x) for e in es for x in former.get(e["entry_id"], ())}
+    conf = [f for f in fam if nkey(f) in exs]
+    if len(fam) < 2 and not conf: return None
+    c = collections.Counter(conf or fam)
+    return " ".join(max(c, key=lambda s: (c[s], len(s))).split())
 
 
 def num(x):
@@ -92,6 +123,9 @@ vols = {r["vol"]: r for r in rows(D("volumes.tsv"))}
 
 # ---- entries of ships in two or more volumes ----
 regid = {r["entry_id"]: r["registry_id"] for r in rows(D("entry_ids.tsv.gz"))}
+former = collections.defaultdict(list)
+for r in rows(D("renamings.tsv.gz")):
+    if r["kind"] == "former" and r["other_name"].strip(): former[r["entry_id"]].append(r["other_name"].strip())
 ents = collections.defaultdict(list)
 for r in rows(D("ship_entries_linked.tsv.gz")):
     if num(r["volumes_in_ship"]) and int(r["volumes_in_ship"]) >= 2:
@@ -157,10 +191,14 @@ for s, es in ents.items():
     name = g.get("name") or es[0]["ship_name_consensus"]
     tons = num(g.get("tons"))
     nk = name.casefold()
+    first = name_at_construction(es, former)
+    if first and same_name(nkey(first), nkey(name)): first = None  # empty when it is the name shown
+    if first: names.setdefault(first, None)
     aka = "|".join(n for n in names if n.casefold() != nk)  # every other name as printed, for search
-    ships.append([rid, name, by or 0, place, tons or 0, min(years), max(years), nv, best.get(s, "weak")[0], pform, st[0], aka])
+    ships.append([rid, name, by or 0, place, tons or 0, min(years), max(years), nv, best.get(s, "weak")[0], pform, st[0], aka,
+                  first or ""])
     shard[int(rid[3:]) % SHARDS][rid] = {
-        "name": name, "built_year": by, "place": place, "place_printed": pform, "status": st,
+        "name": name, "first_name": first or "", "built_year": by, "place": place, "place_printed": pform, "status": st,
         "tons": tons, "official_no": g.get("official_no", ""), "official_no_agree": g.get("official_no_agree", ""),
         "flag": g.get("flag", ""), "tier": best.get(s, "weak"), "first_owner": g.get("first_owner", ""),
         "first_home_port": g.get("first_home_port", ""),
@@ -182,7 +220,7 @@ for k in used:
 U = sorted(([f, n[0], n[1]] for f, n in unlinked.items()), key=lambda x: -x[1])
 dump({"places": P, "unlinked": U}, "places.json")
 ships.sort(key=lambda r: (r[1].lower(), r[2], r[0]))
-dump({"cols": ["id", "name", "built", "place", "tons", "first", "last", "volumes", "tier", "printed", "status", "other_names"], "rows": ships}, "ships.json")
+dump({"cols": ["id", "name", "built", "place", "tons", "first", "last", "volumes", "tier", "printed", "status", "other_names", "first_name"], "rows": ships}, "ships.json")
 dump({v: {"year": r["year"], "book": r["book"], "url": r["archive_url"], "entries": r["entries"]} for v, r in vols.items()}, "volumes.json")
 for i, d in shard.items(): dump(d, "e", f"{i:03d}.json")
 mapped_places = sum(1 for p in P if p["kind"] == "point")

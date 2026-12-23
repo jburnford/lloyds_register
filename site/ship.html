@@ -34,6 +34,7 @@
   let h=`<p class="meta"><a href="ships.html">Ships</a> · ${id}</p><h1>${E(s.name)}</h1>
   <p class="lede">In ${s.entries.length} entries of ${new Set(s.entries.map(e=>e[0])).size} volumes, ${Math.min(...years)}–${Math.max(...years)}.</p>
   <dl class="details">
+   ${s.first_name?`<dt>Built as</dt><dd>${E(s.first_name)} <span class="small">(the name the register first gives her; later ${E(s.name)})</span></dd>`:''}
    <dt>Built</dt><dd>${built}</dd>
    <dt>Build place</dt><dd>${linked||'—'}${why}</dd>
    ${s.tons?`<dt>Tons</dt><dd>${s.tons}</dd>`:''}
